@@ -3,6 +3,8 @@ package com.jempe.admin.entity;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.*;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
+import lombok.ToString;
 import java.util.List;
 
 @Entity @Data
@@ -35,5 +37,6 @@ public class PadreTutor {
     private String telefono;
 
     @OneToMany(mappedBy = "padreTutor", fetch = FetchType.LAZY)
+    @ToString.Exclude @EqualsAndHashCode.Exclude // evita cargar la coleccion perezosa al imprimir
     private List<Atleta> atletas;
 }

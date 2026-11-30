@@ -1,10 +1,11 @@
 <!DOCTYPE html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
       th:replace="~{layout/base :: layout(~{::title-text}, ~{::main-content})}">
 <th:block th:fragment="title-text">Padres / Tutores</th:block>
 <th:block th:fragment="main-content">
 <div class="card">
-  <div class="card-header"><h2>👪 Padres / Tutores</h2><a th:href="@{/padres/nuevo}" class="btn btn-accent btn-sm">+ Nuevo</a></div>
+  <div class="card-header"><h2>👪 Padres / Tutores</h2><a sec:authorize="hasRole('ADMIN')" th:href="@{/padres/nuevo}" class="btn btn-accent btn-sm">+ Nuevo</a></div>
   <div class="card-body">
     <div class="table-wrapper">
       <table>
@@ -17,8 +18,8 @@
             <td th:text="${p.correo}"></td>
             <td th:text="${p.telefono}"></td>
             <td style="display:flex;gap:.5rem">
-              <a th:href="@{/padres/editar/{id}(id=${p.id})}" class="btn btn-outline btn-sm">✏️</a>
-              <form th:action="@{/padres/eliminar/{id}(id=${p.id})}" method="post" onsubmit="return confirm('¿Eliminar?')">
+              <a sec:authorize="hasRole('ADMIN')" th:href="@{/padres/editar/{id}(id=${p.id})}" class="btn btn-outline btn-sm">✏️</a>
+              <form sec:authorize="hasRole('ADMIN')" th:action="@{/padres/eliminar/{id}(id=${p.id})}" method="post" onsubmit="return confirm('¿Eliminar?')">
                 <button type="submit" class="btn btn-danger btn-sm">🗑️</button>
               </form>
             </td>

@@ -1,8 +1,10 @@
 <!DOCTYPE html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
       th:replace="~{layout/base :: layout(~{::title-text}, ~{::main-content})}">
 <th:block th:fragment="title-text">Dashboard</th:block>
 <th:block th:fragment="main-content">
+<th:block sec:authorize="hasAnyRole('ADMIN','ENTRENADOR')">
   <div class="stats-grid">
     <div class="stat-card">
       <div class="stat-number" th:text="${totalAtletas}">0</div>
@@ -36,5 +38,12 @@
       </ul>
     </div>
   </div>
+</th:block>
+<div class="card" sec:authorize="hasAnyRole('PADRE','DEPORTISTA')">
+  <div class="card-header"><h2>⛸️ Bienvenido a JEMPE</h2></div>
+  <div class="card-body">
+    <p>Pronto podrás ver aquí tu información deportiva.</p>
+  </div>
+</div>
 </th:block>
 </html>

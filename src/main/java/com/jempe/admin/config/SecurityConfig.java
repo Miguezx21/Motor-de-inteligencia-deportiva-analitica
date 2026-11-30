@@ -1,32 +1,39 @@
 package com.jempe.admin.config;
 
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
-import org.springframework.security.core.userdetails.User;
-import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.security.provisioning.InMemoryUserDetailsManager;
 import org.springframework.security.web.SecurityFilterChain;
 
+/**
+ * Seguridad de jempe-admin con politica de MINIMO PRIVILEGIO.
+ *
+ * Los usuarios se cargan desde la tabla "usuario" (UsuarioDetailsService).
+ * Las reglas se evaluan de arriba hacia abajo: gana la PRIMERA que coincide.
+ * Lo que no esta permitido explicitamente queda denegado (denyAll al final).
+ *
+ * Matriz actual (Fase 1a):
+ *   Recurso        | ADMIN            | ENTRENADOR       | PADRE | DEPORTISTA
+ *   Categorias     | ver + gestionar  | ver              |   -   |    -
+ *   Entrenadores   | ver + gestionar  | ver              |   -   |    -
+ *   Padres/Tutores | ver + gestionar  | ver              |   -   |    -
+ *   Atletas        | ver + gestionar  | ver              |   -   |    -
+ *   Sesiones       | ver              | ver + gestionar  |   -   |    -
+ *   Dashboard      | si               | si               |  si   |   si
+ * PADRE y DEPORTISTA tendran sus propias pantallas (solo sus datos) en la Fase 1b.
+ */
 @Configuration
 @EnableWebSecurity
+@EnableMethodSecurity
 public class SecurityConfig {
 
-    @Value("${app.admin.user}")
-    private String adminUser;
-
-    @Value("${app.admin.password}")
-    private String adminPassword;
-
-    @Value("${app.entrenador.user}")
-    private String entrenadorUser;
-
-    @Value("${app.entrenador.password}")
-    private String entrenadorPassword;
+    private static final String ADMIN = "ADMIN";
+    private static final String ENTRENADOR = "ENTRENADOR";
 
     @Bean
     public PasswordEncoder passwordEncoder() {
@@ -34,27 +41,32 @@ public class SecurityConfig {
     }
 
     @Bean
-    public UserDetailsService userDetailsService(PasswordEncoder encoder) {
-        var admin = User.builder()
-                .username(adminUser)
-                .password(encoder.encode(adminPassword))
-                .roles("ADMIN")
-                .build();
-        var entrenador = User.builder()
-                .username(entrenadorUser)
-                .password(encoder.encode(entrenadorPassword))
-                .roles("ENTRENADOR")
-                .build();
-        return new InMemoryUserDetailsManager(admin, entrenador);
-    }
-
-    @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
             .authorizeHttpRequests(auth -> auth
+                // Publico: estilos, imagenes, login y pagina de error
                 .requestMatchers("/css/**", "/js/**", "/img/**", "/images/**").permitAll()
-                .requestMatchers("/h2-console/**").permitAll()
-                .anyRequest().authenticated()
+                .requestMatchers("/login", "/error").permitAll()
+                .requestMatchers("/h2-console/**").permitAll() // solo existe en el perfil local
+
+                // Configuracion y personas: ADMIN gestiona, ENTRENADOR solo consulta el listado
+                .requestMatchers(HttpMethod.GET, "/categorias", "/entrenadores", "/padres", "/atletas")
+                    .hasAnyRole(ADMIN, ENTRENADOR)
+                .requestMatchers("/categorias/**", "/entrenadores/**", "/padres/**", "/atletas/**")
+                    .hasRole(ADMIN)
+
+                // Sesiones: ENTRENADOR gestiona, ADMIN solo consulta el listado
+                .requestMatchers(HttpMethod.GET, "/sesiones").hasAnyRole(ADMIN, ENTRENADOR)
+                .requestMatchers("/sesiones/**").hasRole(ENTRENADOR)
+
+                // API interna usada por los formularios
+                .requestMatchers("/api/**").hasAnyRole(ADMIN, ENTRENADOR)
+
+                // Todos los roles autenticados
+                .requestMatchers("/", "/dashboard").authenticated()
+
+                // Todo lo demas: prohibido
+                .anyRequest().denyAll()
             )
             .formLogin(form -> form
                 .loginPage("/login")

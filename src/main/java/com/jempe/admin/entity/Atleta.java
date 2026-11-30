@@ -3,6 +3,8 @@ package com.jempe.admin.entity;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.*;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
+import lombok.ToString;
 import java.time.LocalDate;
 import java.util.List;
 
@@ -54,5 +56,6 @@ public class Atleta {
     private PadreTutor padreTutor;
 
     @ManyToMany(mappedBy = "atletas", fetch = FetchType.LAZY)
+    @ToString.Exclude @EqualsAndHashCode.Exclude // evita cargar la coleccion perezosa al imprimir
     private List<Sesion> sesiones;
 }

@@ -1,12 +1,13 @@
 <!DOCTYPE html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
       th:replace="~{layout/base :: layout(~{::title-text}, ~{::main-content})}">
 <th:block th:fragment="title-text">Categorías</th:block>
 <th:block th:fragment="main-content">
 <div class="card">
   <div class="card-header">
     <h2>🏷️ Categorías</h2>
-    <a th:href="@{/categorias/nueva}" class="btn btn-accent btn-sm">+ Nueva</a>
+    <a sec:authorize="hasRole('ADMIN')" th:href="@{/categorias/nueva}" class="btn btn-accent btn-sm">+ Nueva</a>
   </div>
   <div class="card-body">
     <div class="table-wrapper">
@@ -19,8 +20,8 @@
             <td th:text="${c.rangoEdad}"></td>
             <td th:text="${c.descripcion}"></td>
             <td style="display:flex;gap:.5rem">
-              <a th:href="@{/categorias/editar/{id}(id=${c.id})}" class="btn btn-outline btn-sm">✏️ Editar</a>
-              <form th:action="@{/categorias/eliminar/{id}(id=${c.id})}" method="post" onsubmit="return confirm('¿Eliminar?')">
+              <a sec:authorize="hasRole('ADMIN')" th:href="@{/categorias/editar/{id}(id=${c.id})}" class="btn btn-outline btn-sm">✏️ Editar</a>
+              <form sec:authorize="hasRole('ADMIN')" th:action="@{/categorias/eliminar/{id}(id=${c.id})}" method="post" onsubmit="return confirm('¿Eliminar?')">
                 <button type="submit" class="btn btn-danger btn-sm">🗑️</button>
               </form>
             </td>

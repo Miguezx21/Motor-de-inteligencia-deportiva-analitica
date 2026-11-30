@@ -17,6 +17,7 @@
   <nav class="sidebar-nav">
     <div class="nav-section-title">Principal</div>
     <a th:href="@{/dashboard}" th:classappend="${currentUri != null and currentUri == '/dashboard'} ? 'active'">Dashboard</a>
+    <th:block sec:authorize="hasAnyRole('ADMIN','ENTRENADOR')">
     <div class="nav-section-title">Configuración</div>
     <a th:href="@{/categorias}" th:classappend="${currentUri != null and #strings.startsWith(currentUri,'/categorias')} ? 'active'">Categorías</a>
 
@@ -26,6 +27,7 @@
     <a th:href="@{/atletas}" th:classappend="${currentUri != null and #strings.startsWith(currentUri,'/atletas')} ? 'active'">Atletas</a>
     <div class="nav-section-title">Operación</div>
     <a th:href="@{/sesiones}" th:classappend="${currentUri != null and #strings.startsWith(currentUri,'/sesiones')} ? 'active'">Sesiones</a>
+    </th:block>
   </nav>
   <div class="sidebar-footer">Club JEMPE · Quito · v1.0</div>
 </aside>
