@@ -13,7 +13,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 @Component @Slf4j @RequiredArgsConstructor
-@Profile({"default", "dev"})
+@Profile({"default", "dev", "local"})
 public class DataInitializer implements CommandLineRunner {
 
     private final CategoriaRepository categoriaRepository;
