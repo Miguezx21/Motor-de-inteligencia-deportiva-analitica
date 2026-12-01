@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title-text}, ~{::main-content})}">
+<th:block th:fragment="title-text">Usuarios</th:block>
+<th:block th:fragment="main-content">
+
+<div class="card" th:if="${enlaceGenerado}">
+  <div class="card-header"><h2>🔗 Enlace de un solo uso</h2></div>
+  <div class="card-body">
+    <p>Compártelo solo si no le llega el correo. No se vuelve a mostrar.</p>
+    <input class="form-control" type="text" readonly th:value="${enlaceGenerado}"
+           onclick="this.select()" style="font-family:monospace;font-size:.8rem">
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header"><h2>🔐 Cuentas de acceso</h2></div>
+  <div class="card-body">
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr><th>Usuario</th><th>Rol</th><th>Pertenece a</th><th>Correo de recuperación</th><th>Estado</th><th>Acciones</th></tr>
+        </thead>
+        <tbody>
+          <tr th:each="u : ${usuarios}">
+            <td th:text="${u.username()}"></td>
+            <td th:text="${u.rol()}"></td>
+            <td th:text="${u.vinculadoA()}"></td>
+            <td th:text="${u.correo() != null ? u.correo() : '—'}"></td>
+            <td>
+              <span th:if="${u.activo()}" class="badge badge-success">Activa</span>
+              <span th:unless="${u.activo()}" class="badge badge-danger">Desactivada</span>
+            </td>
+            <td style="display:flex;gap:.4rem;flex-wrap:wrap">
+              <form th:action="@{/usuarios/{id}/estado(id=${u.id()})}" method="post">
+                <input type="hidden" name="activo" th:value="${!u.activo()}">
+                <button type="submit" class="btn btn-outline btn-sm"
+                        th:text="${u.activo()} ? 'Desactivar' : 'Activar'">Desactivar</button>
+              </form>
+              <form th:action="@{/usuarios/{id}/resetear(id=${u.id()})}" method="post"
+                    onsubmit="return confirm('¿Generar un enlace para cambiar la contraseña de esta cuenta?')">
+                <button type="submit" class="btn btn-outline btn-sm">Resetear contraseña</button>
+              </form>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header"><h2>✉️ Pendientes de invitar</h2></div>
+  <div class="card-body">
+    <h3 style="margin:0 0 .5rem">Padres / Tutores</h3>
+    <p th:if="${#lists.isEmpty(padresSinCuenta)}" style="color:#888">Ninguno pendiente.</p>
+    <div class="table-wrapper" th:unless="${#lists.isEmpty(padresSinCuenta)}">
+      <table>
+        <tbody>
+          <tr th:each="p : ${padresSinCuenta}">
+            <td th:text="${p.nombre()}"></td>
+            <td th:text="${p.detalle()}"></td>
+            <td>
+              <form th:action="@{/usuarios/invitar}" method="post">
+                <input type="hidden" name="tipo" value="PADRE">
+                <input type="hidden" name="id" th:value="${p.id()}">
+                <button type="submit" class="btn btn-accent btn-sm">Invitar</button>
+              </form>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 style="margin:1.5rem 0 .5rem">Atletas</h3>
+    <p th:if="${#lists.isEmpty(atletasSinCuenta)}" style="color:#888">Ninguno pendiente.</p>
+    <div class="table-wrapper" th:unless="${#lists.isEmpty(atletasSinCuenta)}">
+      <table>
+        <tbody>
+          <tr th:each="a : ${atletasSinCuenta}">
+            <td th:text="${a.nombre()}"></td>
+            <td th:text="${a.detalle()}"></td>
+            <td>
+              <form th:if="${a.puedeInvitar()}" th:action="@{/usuarios/invitar}" method="post">
+                <input type="hidden" name="tipo" value="DEPORTISTA">
+                <input type="hidden" name="id" th:value="${a.id()}">
+                <button type="submit" class="btn btn-accent btn-sm">Invitar</button>
+              </form>
+              <span th:unless="${a.puedeInvitar()}" style="color:#b26a00;font-size:.85rem" th:text="${a.motivo()}"></span>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 style="margin:1.5rem 0 .5rem">Entrenadores</h3>
+    <p th:if="${#lists.isEmpty(entrenadoresSinCuenta)}" style="color:#888">Ninguno pendiente.</p>
+    <div class="table-wrapper" th:unless="${#lists.isEmpty(entrenadoresSinCuenta)}">
+      <table>
+        <tbody>
+          <tr th:each="e : ${entrenadoresSinCuenta}">
+            <td th:text="${e.nombre()}"></td>
+            <td th:text="${e.detalle()}"></td>
+            <td>
+              <form th:action="@{/usuarios/invitar}" method="post">
+                <input type="hidden" name="tipo" value="ENTRENADOR">
+                <input type="hidden" name="id" th:value="${e.id()}">
+                <button type="submit" class="btn btn-accent btn-sm">Invitar</button>
+              </form>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+</th:block>
+</html>

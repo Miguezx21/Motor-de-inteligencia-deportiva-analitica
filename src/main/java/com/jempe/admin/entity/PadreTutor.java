@@ -5,6 +5,7 @@ import jakarta.validation.constraints.*;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.ToString;
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Entity @Data
@@ -35,6 +36,13 @@ public class PadreTutor {
 
     @Column(length = 20)
     private String telefono;
+
+    /** El padre acepto el tratamiento de datos de salud de sus hijos menores (LOPDP). */
+    @Column(name = "consentimiento_datos", nullable = false)
+    private Boolean consentimientoDatos = false;
+
+    @Column(name = "consentimiento_fecha")
+    private LocalDateTime consentimientoFecha;
 
     @OneToMany(mappedBy = "padreTutor", fetch = FetchType.LAZY)
     @ToString.Exclude @EqualsAndHashCode.Exclude // evita cargar la coleccion perezosa al imprimir

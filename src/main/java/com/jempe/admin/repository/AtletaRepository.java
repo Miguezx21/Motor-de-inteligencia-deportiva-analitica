@@ -9,6 +9,8 @@ public interface AtletaRepository extends JpaRepository<Atleta, Long> {
     Optional<Atleta> findByCedula(String cedula);
     boolean existsByCedula(String cedula);
 
+    long countByCategoriaId(Long categoriaId);
+
     @Query("SELECT a FROM Atleta a WHERE a.activo = true ORDER BY a.apellido, a.nombre")
     List<Atleta> findAllActivos();
 

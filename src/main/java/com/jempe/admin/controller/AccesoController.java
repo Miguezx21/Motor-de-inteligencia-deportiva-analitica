@@ -1,0 +1,96 @@
+package com.jempe.admin.controller;
+
+import com.jempe.admin.service.InvitacionService;
+import com.jempe.admin.service.RecuperacionService;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.*;
+
+/**
+ * Pantallas publicas (sin iniciar sesion):
+ *  /invitacion/{token}  activar una cuenta con el enlace de invitacion
+ *  /recuperar           pedir el enlace para cambiar la contrasena
+ *  /recuperar/{token}   elegir la contrasena nueva
+ */
+@Controller
+@RequiredArgsConstructor
+public class AccesoController {
+
+    private final InvitacionService invitacionService;
+    private final RecuperacionService recuperacionService;
+
+    // ── Invitacion ───────────────────────────────────────────────────────────
+
+    @GetMapping("/invitacion/{token}")
+    public String verInvitacion(@PathVariable String token, Model model) {
+        return invitacionService.consultar(token).map(datos -> {
+            model.addAttribute("datos", datos);
+            model.addAttribute("token", token);
+            return "acceso/activar";
+        }).orElse("acceso/enlace-invalido");
+    }
+
+    @PostMapping("/invitacion/{token}")
+    public String activar(@PathVariable String token,
+                          @RequestParam String username,
+                          @RequestParam String password,
+                          @RequestParam String confirmacion,
+                          @RequestParam(defaultValue = "false") boolean consentimiento,
+                          Model model) {
+        try {
+            invitacionService.activar(token, username.trim(), password, confirmacion, consentimiento);
+            return "redirect:/login?activada";
+        } catch (IllegalArgumentException | IllegalStateException ex) {
+            return invitacionService.consultar(token).map(datos -> {
+                model.addAttribute("datos", datos);
+                model.addAttribute("token", token);
+                model.addAttribute("username", username);
+                model.addAttribute("error", ex.getMessage());
+                return "acceso/activar";
+            }).orElse("acceso/enlace-invalido");
+        }
+    }
+
+    // ── Recuperar contrasena ─────────────────────────────────────────────────
+
+    @GetMapping("/recuperar")
+    public String pedirEnlace() {
+        return "acceso/recuperar";
+    }
+
+    @PostMapping("/recuperar")
+    public String enviarEnlace(@RequestParam(defaultValue = "") String correo, Model model) {
+        recuperacionService.solicitar(correo);
+        // Mismo mensaje exista o no el correo: no revela quien tiene cuenta.
+        model.addAttribute("enviado", true);
+        return "acceso/recuperar";
+    }
+
+    @GetMapping("/recuperar/{token}")
+    public String verNuevaPassword(@PathVariable String token, Model model) {
+        if (!recuperacionService.enlaceValido(token)) {
+            return "acceso/enlace-invalido";
+        }
+        model.addAttribute("token", token);
+        return "acceso/nueva-password";
+    }
+
+    @PostMapping("/recuperar/{token}")
+    public String guardarNuevaPassword(@PathVariable String token,
+                                       @RequestParam String password,
+                                       @RequestParam String confirmacion,
+                                       Model model) {
+        try {
+            recuperacionService.restablecer(token, password, confirmacion);
+            return "redirect:/login?restablecida";
+        } catch (IllegalArgumentException ex) {
+            if (!recuperacionService.enlaceValido(token)) {
+                return "acceso/enlace-invalido";
+            }
+            model.addAttribute("token", token);
+            model.addAttribute("error", ex.getMessage());
+            return "acceso/nueva-password";
+        }
+    }
+}

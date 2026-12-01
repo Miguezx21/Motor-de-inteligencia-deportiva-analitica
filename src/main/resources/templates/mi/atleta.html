@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title-text}, ~{::main-content})}">
+<th:block th:fragment="title-text" th:text="${atleta.nombreCompleto()}">Atleta</th:block>
+<th:block th:fragment="main-content">
+<div class="card">
+  <div class="card-header">
+    <h2 th:text="'⛸️ ' + ${atleta.nombreCompleto()}">Atleta</h2>
+    <a th:if="${volver}" th:href="@{${volver}}" class="btn btn-outline btn-sm" style="color:#fff;border-color:#fff">← Volver</a>
+  </div>
+  <div class="card-body">
+    <div class="form-grid-2">
+      <div><span class="form-label">Categoría</span><p th:text="${atleta.categoria()}"></p></div>
+      <div><span class="form-label">Especialidad</span><p th:text="${atleta.especialidad() != null ? atleta.especialidad() : '—'}"></p></div>
+      <div><span class="form-label">Fecha de nacimiento</span><p th:text="${#temporals.format(atleta.fechaNacimiento(), 'dd/MM/yyyy')}"></p></div>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header"><h2>📋 Sesiones de entrenamiento</h2></div>
+  <div class="card-body">
+    <p th:if="${#lists.isEmpty(atleta.sesiones())}">Aún no tiene sesiones registradas.</p>
+    <div class="table-wrapper" th:unless="${#lists.isEmpty(atleta.sesiones())}">
+      <table>
+        <thead><tr><th>Sesión</th><th>Fecha</th><th>Lugar</th><th>Estado</th></tr></thead>
+        <tbody>
+          <tr th:each="s : ${atleta.sesiones()}">
+            <td th:text="${s.nombre()}"></td>
+            <td th:text="${#temporals.format(s.fechaInicio(), 'dd/MM/yyyy HH:mm')}"></td>
+            <td th:text="${s.ubicacion() != null ? s.ubicacion() : '—'}"></td>
+            <td th:text="${s.estado()}"></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p style="margin-top:1rem;color:#888;font-size:.85rem">Pronto verás aquí tus mediciones, pruebas físicas y tu perfil de arquetipo.</p>
+  </div>
+</div>
+</th:block>
+</html>

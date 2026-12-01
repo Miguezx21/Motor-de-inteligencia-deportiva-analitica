@@ -16,6 +16,8 @@
     </div>
     <div th:if="${param.error}" class="alert alert-danger">⚠️ Usuario o contraseña incorrectos.</div>
     <div th:if="${param.logout}" class="alert alert-info">✓ Sesión cerrada correctamente.</div>
+    <div th:if="${param.activada}" class="alert alert-success">✓ Tu cuenta está activa. Ya puedes ingresar.</div>
+    <div th:if="${param.restablecida}" class="alert alert-success">✓ Contraseña actualizada. Ingresa con la nueva.</div>
     <form th:action="@{/login}" method="post">
       <div class="form-group">
         <label class="form-label" for="username">Usuario</label>
@@ -27,6 +29,12 @@
       </div>
       <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;padding:.7rem">Ingresar →</button>
     </form>
+    <p style="text-align:center;margin-top:1rem;font-size:.85rem">
+      <a th:href="@{/recuperar}">¿Olvidaste tu contraseña?</a>
+    </p>
+    <p style="text-align:center;font-size:.75rem;color:#888">
+      ¿Eres nuevo? El club te envía una invitación por correo para activar tu cuenta.
+    </p>
     <p style="text-align:center;margin-top:1rem;font-size:.75rem;color:#888">JEMPE · Quito, Ecuador · v1.0</p>
   </div>
 </div>

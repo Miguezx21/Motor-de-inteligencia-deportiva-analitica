@@ -6,6 +6,7 @@ import com.jempe.admin.repository.UsuarioRepository;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.autoconfigure.web.servlet.MockMvcPrint;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -38,15 +39,20 @@ class SeguridadPorRolTest {
 
     @Autowired private MockMvc mvc;
     @Autowired private UsuarioRepository usuarioRepository;
+    @Value("${app.admin.user}") private String adminUser;
 
     // ── Usuarios en la tabla "usuario" ────────────────────────────────────────
 
     @Test
-    void losDosUsuariosInicialesSeMigraronConContrasenaCifrada() {
-        List<Usuario> usuarios = usuarioRepository.findAll();
-        assertThat(usuarios).extracting(Usuario::getRol)
-                .containsExactlyInAnyOrder(Rol.ADMIN, Rol.ENTRENADOR);
+    void soloSeCreaElAdminInicialConContrasenaCifrada() {
+        assertThat(usuarioRepository.findByUsernameIgnoreCase(adminUser))
+                .hasValueSatisfying(u -> assertThat(u.getRol()).isEqualTo(Rol.ADMIN));
+        // El entrenador ya NO se crea solo: toda cuenta ENTRENADOR viene de una
+        // invitacion y por eso siempre esta vinculada a su ficha de entrenador.
+        assertThat(usuarioRepository.findAll())
+                .noneMatch(u -> u.getRol() == Rol.ENTRENADOR && u.getEntrenador() == null);
         // BCrypt siempre empieza con "$2": nunca se guarda en texto plano
+        List<Usuario> usuarios = usuarioRepository.findAll();
         assertThat(usuarios).allSatisfy(u ->
                 assertThat(u.getPasswordHash()).startsWith("$2"));
     }

@@ -42,7 +42,8 @@
 <div class="card" sec:authorize="hasAnyRole('PADRE','DEPORTISTA')">
   <div class="card-header"><h2>⛸️ Bienvenido a JEMPE</h2></div>
   <div class="card-body">
-    <p>Pronto podrás ver aquí tu información deportiva.</p>
+    <p sec:authorize="hasRole('PADRE')">Revisa la información de tus representados en <a th:href="@{/mi-familia}">Mi familia</a>.</p>
+    <p sec:authorize="hasRole('DEPORTISTA')">Revisa tus sesiones en <a th:href="@{/mi-perfil}">Mi perfil</a>.</p>
   </div>
 </div>
 </th:block>

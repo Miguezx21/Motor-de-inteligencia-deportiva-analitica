@@ -46,8 +46,12 @@ public class CategoriaController {
 
     @PostMapping("/eliminar/{id}")
     public String delete(@PathVariable Long id, RedirectAttributes ra) {
-        service.deleteById(id);
-        ra.addFlashAttribute("exito", "Categoría eliminada.");
+        try {
+            service.deleteById(id);
+            ra.addFlashAttribute("exito", "Categoría eliminada.");
+        } catch (IllegalStateException ex) {
+            ra.addFlashAttribute("error", ex.getMessage());
+        }
         return "redirect:/categorias";
     }
 }

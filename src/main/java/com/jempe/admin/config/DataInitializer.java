@@ -13,7 +13,9 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 @Component @Slf4j @RequiredArgsConstructor
-@Profile({"default", "dev", "local"})
+// Datos de DEMOSTRACION (Carlos Torres, Sofia Mendoza...). Solo con el perfil "demo":
+// nunca en produccion ni en el perfil local. Activar: -Dspring-boot.run.profiles=local,demo
+@Profile("demo")
 public class DataInitializer implements CommandLineRunner {
 
     private final CategoriaRepository categoriaRepository;
@@ -54,7 +56,6 @@ public class DataInitializer implements CommandLineRunner {
         alexis.setApellido("Pérez");
         alexis.setCorreo("alexis.perez@jempe.ec");
         alexis.setTelefono("+593 99 123 4567");
-        alexis.setEspecialidad("Velocidad y Sprint");
         alexis.setActivo(true);
         entrenadorRepository.save(alexis);
 

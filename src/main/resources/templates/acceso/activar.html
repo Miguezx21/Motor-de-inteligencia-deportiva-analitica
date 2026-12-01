@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Activar cuenta — JEMPE</title>
+  <link rel="stylesheet" th:href="@{/css/styles.css}">
+  <style>body{display:block;background:linear-gradient(135deg,#0f2438 0%,#1a3a5c 100%)}
+    .consentimiento{background:#f4f7fa;border:1px solid #d6e0ea;border-radius:8px;padding:.9rem 1rem;font-size:.85rem;line-height:1.5;margin:1rem 0}
+    .check{display:flex;gap:.6rem;align-items:flex-start;font-size:.9rem}</style>
+</head>
+<body>
+<div class="login-wrapper">
+  <div class="login-card" style="max-width:480px">
+    <div class="login-logo">
+      <img th:src="@{/img/logo.png}" alt="SkatePulse" style="width:120px;display:block;margin:0 auto 8px;">
+      <h1>Activa tu cuenta</h1>
+      <p>Hola <strong th:text="${datos.nombrePersona()}">Nombre</strong>. Elige tu usuario y contraseña.</p>
+    </div>
+
+    <div th:if="${error}" class="alert alert-danger">⚠ <span th:text="${error}"></span></div>
+
+    <form th:action="@{/invitacion/{t}(t=${token})}" method="post">
+      <div class="form-group">
+        <label class="form-label" for="username">Usuario</label>
+        <input class="form-control" type="text" id="username" name="username" th:value="${username}"
+               required minlength="3" maxlength="50" pattern="[A-Za-z0-9._\-]+"
+               placeholder="Letras, números, punto o guion" autocomplete="username">
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="password">Contraseña (mínimo 8 caracteres)</label>
+        <input class="form-control" type="password" id="password" name="password"
+               required minlength="8" autocomplete="new-password">
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="confirmacion">Repite la contraseña</label>
+        <input class="form-control" type="password" id="confirmacion" name="confirmacion"
+               required minlength="8" autocomplete="new-password">
+      </div>
+
+      <th:block th:if="${datos.requiereConsentimiento()}">
+        <div class="consentimiento">
+          <strong>Consentimiento de tratamiento de datos</strong><br>
+          Autorizo al Club JEMPE a registrar y tratar datos de salud y rendimiento deportivo de
+          mis representados menores de edad (medidas corporales, frecuencia cardíaca y resultados
+          de pruebas físicas), con el único fin de planificar y dar seguimiento a su entrenamiento.
+          Estos datos solo los verán el entrenador, yo y mi representado. Puedo revocar esta
+          autorización solicitándolo al club.
+        </div>
+        <label class="check">
+          <input type="checkbox" name="consentimiento" value="true" required>
+          <span>He leído y acepto el consentimiento de tratamiento de datos.</span>
+        </label>
+      </th:block>
+
+      <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;padding:.7rem;margin-top:1rem">Activar mi cuenta</button>
+    </form>
+  </div>
+</div>
+</body>
+</html>

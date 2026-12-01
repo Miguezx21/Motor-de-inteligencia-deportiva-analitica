@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Recuperar contraseña — JEMPE</title>
+  <link rel="stylesheet" th:href="@{/css/styles.css}">
+  <style>body{display:block;background:linear-gradient(135deg,#0f2438 0%,#1a3a5c 100%)}</style>
+</head>
+<body>
+<div class="login-wrapper">
+  <div class="login-card">
+    <div class="login-logo">
+      <img th:src="@{/img/logo.png}" alt="SkatePulse" style="width:120px;display:block;margin:0 auto 8px;">
+      <h1>Recuperar contraseña</h1>
+      <p>Escribe el correo con el que el club te registró.</p>
+    </div>
+
+    <div th:if="${enviado}" class="alert alert-info">
+      Si ese correo está registrado, te enviamos un enlace para elegir una contraseña nueva.
+      Vence en 30 minutos. Revisa también la carpeta de spam.
+    </div>
+
+    <form th:unless="${enviado}" th:action="@{/recuperar}" method="post">
+      <div class="form-group">
+        <label class="form-label" for="correo">Correo</label>
+        <input class="form-control" type="email" id="correo" name="correo" required autocomplete="email" placeholder="tucorreo@ejemplo.com">
+      </div>
+      <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;padding:.7rem">Enviar enlace</button>
+    </form>
+    <p style="text-align:center;margin-top:1rem;font-size:.85rem">
+      <a th:href="@{/login}">← Volver al inicio de sesión</a>
+    </p>
+    <p style="text-align:center;font-size:.75rem;color:#888">
+      Los atletas menores de edad reciben el enlace en el correo de su padre o tutor.
+    </p>
+  </div>
+</div>
+</body>
+</html>

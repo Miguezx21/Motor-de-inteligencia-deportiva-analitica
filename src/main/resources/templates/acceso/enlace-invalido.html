@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Enlace no válido — JEMPE</title>
+  <link rel="stylesheet" th:href="@{/css/styles.css}">
+  <style>body{display:block;background:linear-gradient(135deg,#0f2438 0%,#1a3a5c 100%)}</style>
+</head>
+<body>
+<div class="login-wrapper">
+  <div class="login-card">
+    <div class="login-logo">
+      <img th:src="@{/img/logo.png}" alt="SkatePulse" style="width:120px;display:block;margin:0 auto 8px;">
+      <h1>Este enlace no es válido</h1>
+    </div>
+    <p>El enlace ya se usó o venció. Las invitaciones duran 7 días y los enlaces
+       de recuperación, 30 minutos.</p>
+    <ul style="margin:1rem 0 0 1.2rem;line-height:1.8">
+      <li>Si era una <strong>invitación</strong>, pide una nueva al club.</li>
+      <li>Si era para <strong>cambiar tu contraseña</strong>,
+        <a th:href="@{/recuperar}">solicita un enlace nuevo</a>.</li>
+    </ul>
+    <p style="text-align:center;margin-top:1.2rem"><a th:href="@{/login}">← Ir al inicio de sesión</a></p>
+  </div>
+</div>
+</body>
+</html>

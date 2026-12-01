@@ -15,7 +15,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  *  2. Hibernate (ddl-auto=validate) confirmo que las tablas coinciden
  *     con las entidades. Si alguna columna no coincide, la app no arranca
  *     y este test falla.
- *  3. DataInitializer pudo guardar los datos de ejemplo.
+ *  3. Se creo el administrador inicial (la unica cuenta al arrancar).
  */
 @SpringBootTest
 @ActiveProfiles("local")
@@ -44,8 +44,9 @@ class EsquemaYArranqueTest {
     }
 
     @Test
-    void losDatosDeEjemploSeCargaron() {
-        Integer categorias = jdbc.queryForObject("SELECT COUNT(*) FROM categoria", Integer.class);
-        assertThat(categorias).isGreaterThan(0);
+    void alArrancarExisteElAdministradorInicial() {
+        Integer admins = jdbc.queryForObject(
+                "SELECT COUNT(*) FROM usuario WHERE rol = 'ADMIN'", Integer.class);
+        assertThat(admins).isEqualTo(1);
     }
 }

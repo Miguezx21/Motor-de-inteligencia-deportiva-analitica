@@ -50,6 +50,10 @@ public class Usuario {
     @JoinColumn(name = "entrenador_id")
     private Entrenador entrenador;
 
+    /** Correo para recuperar la contrasena. DEPORTISTA usa el de su padre/tutor. */
+    @Column(length = 150)
+    private String correo;
+
     @Column(name = "creado_en", nullable = false)
     private LocalDateTime creadoEn = LocalDateTime.now();
 }

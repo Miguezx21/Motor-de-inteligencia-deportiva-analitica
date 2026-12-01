@@ -23,7 +23,7 @@ public class Categoria {
     @Column(name = "rango_edad", length = 50)
     private String rangoEdad;
 
-    @OneToMany(mappedBy = "categoria", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    @OneToMany(mappedBy = "categoria", fetch = FetchType.LAZY)
     @ToString.Exclude @EqualsAndHashCode.Exclude // evita cargar la coleccion perezosa al imprimir
     private List<Atleta> atletas;
 }

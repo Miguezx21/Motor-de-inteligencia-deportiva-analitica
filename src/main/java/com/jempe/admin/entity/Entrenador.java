@@ -33,9 +33,6 @@ public class Entrenador {
     @Column(length = 20)
     private String telefono;
 
-    @Column(length = 200)
-    private String especialidad;
-
     @Column(nullable = false)
     private Boolean activo = true;
 

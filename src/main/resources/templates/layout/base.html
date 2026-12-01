@@ -28,6 +28,12 @@
     <div class="nav-section-title">Operación</div>
     <a th:href="@{/sesiones}" th:classappend="${currentUri != null and #strings.startsWith(currentUri,'/sesiones')} ? 'active'">Sesiones</a>
     </th:block>
+    <th:block sec:authorize="hasRole('ADMIN')">
+    <div class="nav-section-title">Administración</div>
+    <a th:href="@{/usuarios}" th:classappend="${currentUri != null and #strings.startsWith(currentUri,'/usuarios')} ? 'active'">Usuarios</a>
+    </th:block>
+    <a sec:authorize="hasRole('PADRE')" th:href="@{/mi-familia}" th:classappend="${currentUri != null and #strings.startsWith(currentUri,'/mi-familia')} ? 'active'">Mi familia</a>
+    <a sec:authorize="hasRole('DEPORTISTA')" th:href="@{/mi-perfil}" th:classappend="${currentUri != null and currentUri == '/mi-perfil'} ? 'active'">Mi perfil</a>
   </nav>
   <div class="sidebar-footer">Club JEMPE · Quito · v1.0</div>
 </aside>

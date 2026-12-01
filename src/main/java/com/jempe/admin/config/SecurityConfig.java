@@ -17,15 +17,18 @@ import org.springframework.security.web.SecurityFilterChain;
  * Las reglas se evaluan de arriba hacia abajo: gana la PRIMERA que coincide.
  * Lo que no esta permitido explicitamente queda denegado (denyAll al final).
  *
- * Matriz actual (Fase 1a):
+ * Matriz actual (Fase 1b):
  *   Recurso        | ADMIN            | ENTRENADOR       | PADRE | DEPORTISTA
  *   Categorias     | ver + gestionar  | ver              |   -   |    -
  *   Entrenadores   | ver + gestionar  | ver              |   -   |    -
  *   Padres/Tutores | ver + gestionar  | ver              |   -   |    -
  *   Atletas        | ver + gestionar  | ver              |   -   |    -
  *   Sesiones       | ver              | ver + gestionar  |   -   |    -
+ *   Usuarios       | gestionar        |   -              |   -   |    -
+ *   Mi familia     |   -              |   -              | sus hijos |  -
+ *   Mi perfil      |   -              |   -              |   -   | el suyo
  *   Dashboard      | si               | si               |  si   |   si
- * PADRE y DEPORTISTA tendran sus propias pantallas (solo sus datos) en la Fase 1b.
+ * Publico: login, activar invitacion y recuperar contrasena.
  */
 @Configuration
 @EnableWebSecurity
@@ -47,6 +50,8 @@ public class SecurityConfig {
                 // Publico: estilos, imagenes, login y pagina de error
                 .requestMatchers("/css/**", "/js/**", "/img/**", "/images/**").permitAll()
                 .requestMatchers("/login", "/error").permitAll()
+                // Activar cuenta con invitacion y recuperar contrasena (enlaces de un solo uso)
+                .requestMatchers("/invitacion/**", "/recuperar", "/recuperar/**").permitAll()
                 .requestMatchers("/h2-console/**").permitAll() // solo existe en el perfil local
 
                 // Configuracion y personas: ADMIN gestiona, ENTRENADOR solo consulta el listado
@@ -61,6 +66,13 @@ public class SecurityConfig {
 
                 // API interna usada por los formularios
                 .requestMatchers("/api/**").hasAnyRole(ADMIN, ENTRENADOR)
+
+                // Cuentas de acceso: solo ADMIN
+                .requestMatchers("/usuarios", "/usuarios/**").hasRole(ADMIN)
+
+                // Espacio propio: cada uno solo ve lo suyo (verificado tambien en MiEspacioService)
+                .requestMatchers("/mi-familia", "/mi-familia/**").hasRole("PADRE")
+                .requestMatchers("/mi-perfil").hasRole("DEPORTISTA")
 
                 // Todos los roles autenticados
                 .requestMatchers("/", "/dashboard").authenticated()

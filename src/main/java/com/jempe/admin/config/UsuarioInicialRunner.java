@@ -14,13 +14,13 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Migra los 2 usuarios que antes vivian en memoria a la tabla "usuario".
+ * Crea al ADMINISTRADOR inicial, la unica cuenta que existe al arrancar.
+ * Todas las demas (entrenadores, padres, deportistas) se crean por invitacion
+ * desde la pantalla Usuarios.
  *
- * Solo actua cuando la tabla esta VACIA (primer arranque despues de V2).
- * Toma usuario y contrasena de las mismas variables de entorno de siempre
- * (ADMIN_USER / ADMIN_PASSWORD / ENTRENADOR_USER / ENTRENADOR_PASSWORD),
- * asi que el login no cambia. Desde ese momento las contrasenas viven
- * cifradas en la base: cambiar esas variables ya no tiene efecto.
+ * Solo actua si todavia no hay ningun ADMIN. Toma usuario y contrasena de
+ * ADMIN_USER / ADMIN_PASSWORD; despues la contrasena vive cifrada en la base
+ * y cambiar esas variables ya no tiene efecto.
  */
 @Slf4j
 @Component
@@ -34,32 +34,41 @@ public class UsuarioInicialRunner implements ApplicationRunner {
     @Value("${app.admin.user}")
     private String adminUser;
 
-    @Value("${app.admin.password}")
+    @Value("${app.admin.password:}")
     private String adminPassword;
 
-    @Value("${app.entrenador.user}")
-    private String entrenadorUser;
-
-    @Value("${app.entrenador.password}")
-    private String entrenadorPassword;
+    /** Opcional (ADMIN_CORREO): para que el ADMIN tambien pueda recuperar su contrasena. */
+    @Value("${app.admin.correo:}")
+    private String adminCorreo;
 
     @Override
     @Transactional
     public void run(ApplicationArguments args) {
-        if (usuarioRepository.count() > 0) {
+        if (usuarioRepository.existsByRol(Rol.ADMIN)) {
+            completarCorreoDelAdmin();
             return;
         }
-        crear(adminUser, adminPassword, Rol.ADMIN);
-        crear(entrenadorUser, entrenadorPassword, Rol.ENTRENADOR);
-        log.info("UsuarioInicialRunner: usuarios iniciales migrados a la tabla 'usuario' (ADMIN y ENTRENADOR).");
+        if (adminPassword == null || adminPassword.isBlank()) {
+            throw new IllegalStateException(
+                    "No existe ningún ADMIN y falta la variable ADMIN_PASSWORD para crearlo.");
+        }
+        Usuario admin = new Usuario();
+        admin.setUsername(adminUser);
+        admin.setPasswordHash(passwordEncoder.encode(adminPassword));
+        admin.setRol(Rol.ADMIN);
+        admin.setActivo(true);
+        admin.setCorreo(adminCorreo.isBlank() ? null : adminCorreo.trim());
+        usuarioRepository.save(admin);
+        log.info("UsuarioInicialRunner: administrador inicial '{}' creado.", adminUser);
     }
 
-    private void crear(String username, String passwordPlano, Rol rol) {
-        Usuario u = new Usuario();
-        u.setUsername(username);
-        u.setPasswordHash(passwordEncoder.encode(passwordPlano));
-        u.setRol(rol);
-        u.setActivo(true);
-        usuarioRepository.save(u);
+    /** Si el ADMIN ya existia sin correo y ahora se definio ADMIN_CORREO, se lo asigna. */
+    private void completarCorreoDelAdmin() {
+        if (adminCorreo.isBlank()) {
+            return;
+        }
+        usuarioRepository.findByUsernameIgnoreCase(adminUser)
+                .filter(u -> u.getRol() == Rol.ADMIN && (u.getCorreo() == null || u.getCorreo().isBlank()))
+                .ifPresent(u -> u.setCorreo(adminCorreo.trim()));
     }
 }
