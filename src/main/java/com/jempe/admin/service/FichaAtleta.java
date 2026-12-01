@@ -11,12 +11,18 @@ import java.util.List;
  *
  * @param sensiblesVisibles si es false, masaMuscularKg y grasaPct llegan en null
  *                          (el atleta no los ve hasta que el entrenador lo habilite)
+ * @param arquetipo         null si quien mira no tiene permiso de verlo
+ *                          (atleta y padre solo cuando el entrenador lo aprueba)
  */
 public record FichaAtleta(Long id, String nombreCompleto, String categoria, String especialidad,
                           LocalDate fechaNacimiento, Perfil perfil, List<Medicion> mediciones,
                           boolean sensiblesVisibles, boolean mostrarDatosSensibles,
                           List<Sesion> sesiones, List<Pendiente> pruebasPendientes,
-                          List<Resultado> resultados) {
+                          List<Resultado> resultados, boolean mostrarArquetipo,
+                          AnalisisArquetipo arquetipo) {
+
+    /** Quien mira la ficha: decide que datos sensibles y si se ve el arquetipo. */
+    public enum Vista { ENTRENADOR, PADRE, DEPORTISTA }
 
     public record Pendiente(Long pruebaId, String nombre, String capacidad, String protocolo) { }
 

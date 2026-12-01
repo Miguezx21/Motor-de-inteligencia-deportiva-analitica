@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<body>
+<!--
+  Analisis de arquetipos. Espera en el modelo: atleta (FichaAtleta) con arquetipo != null.
+-->
+<th:block th:fragment="analisis" th:with="an=${atleta.arquetipo()}">
+<div class="card">
+  <div class="card-header"><h2>🧬 Afinidad de arquetipo</h2></div>
+  <div class="card-body">
+
+    <div th:unless="${an.ok()}" class="alert alert-info" th:text="${an.mensaje()}"></div>
+
+    <th:block th:if="${an.ok()}">
+      <p><strong th:text="${an.mensaje()}"></strong>
+         <span style="color:#888" th:text="' · Definición del perfil: ' + ${an.definicion()} + '%'"></span></p>
+
+      <div th:each="af : ${an.afinidades()}" style="margin:.6rem 0">
+        <div style="display:flex;justify-content:space-between;font-size:.9rem">
+          <span th:text="${af.nombre()}" th:title="${af.descripcion()}"></span>
+          <strong th:text="${af.porcentaje()} + '%'"></strong>
+        </div>
+        <div style="background:#e9eef3;border-radius:6px;height:10px;overflow:hidden">
+          <div th:style="'width:' + ${af.porcentaje()} + '%;height:100%;background:' + (${afStat.first} ? '#e8a020' : '#1a3a5c')"></div>
+        </div>
+      </div>
+      <p style="color:#888;font-size:.8rem;margin-top:.5rem">
+        Los porcentajes muestran a qué arquetipo se parece más su perfil actual; no son una etiqueta fija
+        y cambian con cada medición y prueba.
+      </p>
+
+      <th:block th:if="${#lists.size(an.evolucion().fechas()) >= 2}">
+        <h3 style="margin:1.25rem 0 .5rem">Evolución</h3>
+        <div style="position:relative;max-width:100%;height:260px"><canvas id="graficoEvolucion"></canvas></div>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+        <script th:inline="javascript">
+          (function () {
+            const evo = /*[[${an.evolucion()}]]*/ null;
+            const colores = ['#e8a020', '#1a3a5c', '#2e8b57', '#8b3a62'];
+            new Chart(document.getElementById('graficoEvolucion'), {
+              type: 'line',
+              data: {
+                labels: evo.fechas,
+                datasets: evo.series.map((s, i) => ({
+                  label: s.nombre, data: s.valores, borderColor: colores[i % colores.length],
+                  backgroundColor: colores[i % colores.length], tension: .25, borderWidth: 2, pointRadius: 3
+                }))
+              },
+              options: { maintainAspectRatio: false, scales: { y: { min: 0, max: 100, ticks: { callback: v => v + '%' } } } }
+            });
+          })();
+        </script>
+      </th:block>
+    </th:block>
+
+    <h3 style="margin:1.25rem 0 .5rem">Comparado con su grupo</h3>
+    <p th:if="${#lists.isEmpty(an.cohorte())}" style="color:#888">
+      Aún no hay suficientes atletas de su categoría y rama para comparar (mínimo 3, sin nombres).
+    </p>
+    <div class="table-wrapper" th:unless="${#lists.isEmpty(an.cohorte())}">
+      <table>
+        <thead><tr><th>Variable</th><th>Atleta</th><th>Promedio del grupo</th><th>Rango del grupo</th><th>Atletas</th></tr></thead>
+        <tbody>
+          <tr th:each="c : ${an.cohorte()}">
+            <td th:text="${c.variable()} + ' (' + ${c.unidad()} + ')'"></td>
+            <td><strong th:text="${c.valorAtleta() ?: '—'}"></strong></td>
+            <td th:text="${c.promedio()}"></td>
+            <td th:text="${c.minimo()} + ' – ' + ${c.maximo()}"></td>
+            <td th:text="${c.grupo()}"></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+</th:block>
+</body>
+</html>

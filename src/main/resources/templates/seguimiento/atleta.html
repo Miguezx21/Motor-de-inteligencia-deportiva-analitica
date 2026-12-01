@@ -20,6 +20,13 @@
       <button type="submit" class="btn btn-outline btn-sm"
               th:text="${atleta.mostrarDatosSensibles()} ? 'Ocultar' : 'Mostrar'">Mostrar</button>
     </form>
+    <form th:action="@{/seguimiento/atleta/{id}/arquetipo-visible(id=${atleta.id()})}" method="post"
+          style="display:flex;gap:1rem;align-items:center;margin-top:.5rem;flex-wrap:wrap">
+      <input type="hidden" name="visible" th:value="${!atleta.mostrarArquetipo()}">
+      <span th:text="${atleta.mostrarArquetipo()} ? '👁 El atleta y su padre ven su afinidad de arquetipo' : '🔒 El atleta y su padre no ven su afinidad de arquetipo'"></span>
+      <button type="submit" class="btn btn-outline btn-sm"
+              th:text="${atleta.mostrarArquetipo()} ? 'Ocultar' : 'Aprobar y mostrar'">Aprobar y mostrar</button>
+    </form>
   </div>
 </div>
 

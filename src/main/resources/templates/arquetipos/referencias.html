@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title-text}, ~{::main-content})}">
+<th:block th:fragment="title-text">Arquetipos</th:block>
+<th:block th:fragment="main-content">
+<div class="card">
+  <div class="card-header">
+    <h2 th:text="'🧬 Perfiles de referencia · ' + ${form.rama.etiqueta}">Perfiles de referencia</h2>
+    <div style="display:flex;gap:.5rem">
+      <a th:each="r : ${ramas}" th:href="@{/arquetipos(rama=${r})}"
+         th:class="${r == form.rama} ? 'btn btn-accent btn-sm' : 'btn btn-outline btn-sm'"
+         th:style="${r == form.rama} ? '' : 'color:#fff;border-color:#fff'"
+         th:text="${r.etiqueta}">Damas</a>
+    </div>
+  </div>
+  <div class="card-body">
+    <p style="margin-bottom:1rem;color:#555">
+      Para cada arquetipo, el <strong>valor típico</strong> y la <strong>tolerancia</strong>
+      (cuánto puede alejarse un atleta y seguir pareciéndose). Deja vacía la variable que no aplique.
+    </p>
+    <div th:unless="${#lists.isEmpty(errores)}" class="alert alert-danger">
+      <div th:each="e : ${errores}" th:text="'⚠ ' + ${e}"></div>
+    </div>
+
+    <form th:action="@{/arquetipos/guardar}" th:object="${form}" method="post">
+      <input type="hidden" th:field="*{rama}">
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Variable</th>
+              <th th:each="a : ${arquetipos}" th:text="${a.nombre}"></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr th:each="v, vs : ${variables}">
+              <td><strong th:text="${v.etiqueta()}"></strong><br>
+                  <span style="color:#888;font-size:.8rem" th:text="${v.unidad()}"></span></td>
+              <td th:each="a, as : ${arquetipos}"
+                  th:with="i=${vs.index * #lists.size(arquetipos) + as.index}">
+                <input type="hidden" th:field="*{celdas[__${i}__].arquetipoId}">
+                <input type="hidden" th:field="*{celdas[__${i}__].variable}">
+                <div style="display:flex;gap:.3rem;align-items:center">
+                  <input class="form-control" type="number" step="any" style="width:5.5rem"
+                         th:field="*{celdas[__${i}__].valorTipico}" placeholder="típico">
+                  <span>±</span>
+                  <input class="form-control" type="number" step="any" min="0" style="width:4.5rem"
+                         th:field="*{celdas[__${i}__].tolerancia}" placeholder="tol.">
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <button type="submit" class="btn btn-accent" style="margin-top:1rem">Guardar</button>
+    </form>
+  </div>
+</div>
+</th:block>
+</html>

@@ -42,7 +42,7 @@ public class MiEspacioService {
         }
         return u.getPadreTutor().getAtletas().stream()
                 .sorted(Comparator.comparing(Atleta::getNombre))
-                .map(a -> perfilAtletaService.ficha(a, false))
+                .map(a -> perfilAtletaService.ficha(a, FichaAtleta.Vista.PADRE))
                 .toList();
     }
 
@@ -56,12 +56,12 @@ public class MiEspacioService {
         if (!esSuHijo) {
             throw new NoEsTuyo();
         }
-        return perfilAtletaService.ficha(a, false);
+        return perfilAtletaService.ficha(a, FichaAtleta.Vista.PADRE);
     }
 
     @Transactional(readOnly = true)
     public FichaAtleta perfilDe(String username) {
-        return perfilAtletaService.ficha(atletaDe(username), true);
+        return perfilAtletaService.ficha(atletaDe(username), FichaAtleta.Vista.DEPORTISTA);
     }
 
     /** El atleta vinculado a una cuenta DEPORTISTA. */

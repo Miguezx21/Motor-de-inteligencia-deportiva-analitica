@@ -45,6 +45,10 @@ public class Atleta {
     @Column(name = "mostrar_datos_sensibles", nullable = false)
     private Boolean mostrarDatosSensibles = false;
 
+    /** El ENTRENADOR aprueba que el atleta y su padre vean su % de afinidad. */
+    @Column(name = "mostrar_arquetipo", nullable = false)
+    private Boolean mostrarArquetipo = false;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "categoria_id", nullable = false)
     private Categoria categoria;

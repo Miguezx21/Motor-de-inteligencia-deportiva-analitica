@@ -23,8 +23,10 @@ public class AtletaService {
             throw new IllegalArgumentException("Ya existe un atleta registrado con la cédula: " + atleta.getCedula());
         // La visibilidad de datos sensibles la decide el ENTRENADOR, no el formulario del ADMIN.
         if (atleta.getId() != null) {
-            repo.findById(atleta.getId()).ifPresent(actual ->
-                    atleta.setMostrarDatosSensibles(actual.getMostrarDatosSensibles()));
+            repo.findById(atleta.getId()).ifPresent(actual -> {
+                atleta.setMostrarDatosSensibles(actual.getMostrarDatosSensibles());
+                atleta.setMostrarArquetipo(actual.getMostrarArquetipo());
+            });
         }
         return repo.save(atleta);
     }

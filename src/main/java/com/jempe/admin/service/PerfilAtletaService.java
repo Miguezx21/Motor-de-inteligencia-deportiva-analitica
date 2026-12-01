@@ -31,6 +31,7 @@ public class PerfilAtletaService {
     private final PerfilDeportistaRepository perfilRepo;
     private final MedicionBiometricaRepository medicionRepo;
     private final PruebaService pruebaService;
+    private final ArquetipoService arquetipoService;
 
     /** Fila del listado de Seguimiento (ENTRENADOR). */
     public record FilaSeguimiento(Long atletaId, String nombre, String categoria, String estado,
@@ -39,12 +40,14 @@ public class PerfilAtletaService {
     // ── Ficha (lectura) ──────────────────────────────────────────────────────
 
     /**
-     * @param ocultarSensibles true cuando quien mira es el propio DEPORTISTA y el
-     *                         entrenador no habilito sus datos sensibles.
+     * @param vista quien mira. El DEPORTISTA no ve sus datos sensibles hasta que el
+     *              entrenador lo habilite; DEPORTISTA y PADRE no ven el arquetipo
+     *              hasta que el entrenador lo apruebe.
      */
     @Transactional(readOnly = true)
-    public FichaAtleta ficha(Atleta a, boolean ocultarSensibles) {
-        boolean visibles = !ocultarSensibles || Boolean.TRUE.equals(a.getMostrarDatosSensibles());
+    public FichaAtleta ficha(Atleta a, FichaAtleta.Vista vista) {
+        boolean visibles = vista != FichaAtleta.Vista.DEPORTISTA || Boolean.TRUE.equals(a.getMostrarDatosSensibles());
+        boolean verArquetipo = vista == FichaAtleta.Vista.ENTRENADOR || Boolean.TRUE.equals(a.getMostrarArquetipo());
 
         FichaAtleta.Perfil perfil = perfilRepo.findByAtletaId(a.getId()).map(p -> new FichaAtleta.Perfil(
                 p.getRama() != null ? p.getRama().getEtiqueta() : null,
@@ -76,12 +79,14 @@ public class PerfilAtletaService {
                         .map(p -> new FichaAtleta.Pendiente(p.getId(), p.getNombre(),
                                 p.getCapacidad().getEtiqueta(), p.getProtocolo()))
                         .toList(),
-                pruebaService.resultados(a.getId()));
+                pruebaService.resultados(a.getId()),
+                Boolean.TRUE.equals(a.getMostrarArquetipo()),
+                verArquetipo ? arquetipoService.analizar(a, visibles) : null);
     }
 
     @Transactional(readOnly = true)
     public FichaAtleta fichaParaEntrenador(Long atletaId) {
-        return ficha(atleta(atletaId), false);
+        return ficha(atleta(atletaId), FichaAtleta.Vista.ENTRENADOR);
     }
 
     @Transactional(readOnly = true)
@@ -192,6 +197,11 @@ public class PerfilAtletaService {
         m.setNotas(limpio(f.getNotas()));
         m.setRegistradoPor(entrenador);
         medicionRepo.save(m);
+    }
+
+    @Transactional
+    public void cambiarVisibilidadArquetipo(Long atletaId, boolean visible) {
+        atleta(atletaId).setMostrarArquetipo(visible);
     }
 
     @Transactional
