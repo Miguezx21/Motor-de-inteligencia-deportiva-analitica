@@ -44,6 +44,14 @@ class EsquemaYArranqueTest {
     }
 
     @Test
+    void lasCategoriasFijasVienenCargadas() {
+        Integer categorias = jdbc.queryForObject(
+                "SELECT COUNT(*) FROM categoria WHERE nombre IN ('Prejuvenil', 'Juvenil', 'Mayores')",
+                Integer.class);
+        assertThat(categorias).isEqualTo(3);
+    }
+
+    @Test
     void alArrancarExisteElAdministradorInicial() {
         Integer admins = jdbc.queryForObject(
                 "SELECT COUNT(*) FROM usuario WHERE rol = 'ADMIN'", Integer.class);

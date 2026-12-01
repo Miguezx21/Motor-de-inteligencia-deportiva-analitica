@@ -1,7 +1,6 @@
 package com.jempe.admin.service;
 
 import com.jempe.admin.entity.Atleta;
-import com.jempe.admin.entity.Sesion;
 import com.jempe.admin.entity.Usuario;
 import com.jempe.admin.repository.AtletaRepository;
 import com.jempe.admin.repository.UsuarioRepository;
@@ -9,8 +8,6 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.LocalDate;
-import java.time.LocalDateTime;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
@@ -21,6 +18,8 @@ import java.util.Objects;
  * Proteccion contra IDOR: el padre nunca elige "de quien" ver datos con un id
  * libre. Si pide /mi-familia/atleta/{id}, aqui se verifica que ese atleta sea
  * su hijo; si no lo es, se responde "no encontrado" (no revela que existe).
+ *
+ * Datos sensibles: el PADRE los ve; el DEPORTISTA solo si el entrenador lo habilito.
  */
 @Service
 @RequiredArgsConstructor
@@ -28,11 +27,7 @@ public class MiEspacioService {
 
     private final UsuarioRepository usuarioRepo;
     private final AtletaRepository atletaRepo;
-
-    public record SesionVista(String nombre, LocalDateTime fechaInicio, String ubicacion, String estado) { }
-
-    public record AtletaVista(Long id, String nombreCompleto, String categoria, String especialidad,
-                              LocalDate fechaNacimiento, List<SesionVista> sesiones) { }
+    private final PerfilAtletaService perfilAtletaService;
 
     /** Se lanza cuando alguien pide datos que no son suyos. El controlador responde 404. */
     public static class NoEsTuyo extends RuntimeException {
@@ -40,19 +35,19 @@ public class MiEspacioService {
     }
 
     @Transactional(readOnly = true)
-    public List<AtletaVista> hijosDe(String username) {
+    public List<FichaAtleta> hijosDe(String username) {
         Usuario u = usuario(username);
         if (u.getPadreTutor() == null) {
             return List.of();
         }
         return u.getPadreTutor().getAtletas().stream()
                 .sorted(Comparator.comparing(Atleta::getNombre))
-                .map(this::vista)
+                .map(a -> perfilAtletaService.ficha(a, false))
                 .toList();
     }
 
     @Transactional(readOnly = true)
-    public AtletaVista hijoDe(String username, Long atletaId) {
+    public FichaAtleta hijoDe(String username, Long atletaId) {
         Usuario u = usuario(username);
         Atleta a = atletaRepo.findById(atletaId).orElseThrow(NoEsTuyo::new);
         boolean esSuHijo = u.getPadreTutor() != null
@@ -61,29 +56,29 @@ public class MiEspacioService {
         if (!esSuHijo) {
             throw new NoEsTuyo();
         }
-        return vista(a);
+        return perfilAtletaService.ficha(a, false);
     }
 
     @Transactional(readOnly = true)
-    public AtletaVista perfilDe(String username) {
+    public FichaAtleta perfilDe(String username) {
+        return perfilAtletaService.ficha(atletaDe(username), true);
+    }
+
+    /** El atleta vinculado a una cuenta DEPORTISTA. */
+    @Transactional(readOnly = true)
+    public Long atletaIdDe(String username) {
+        return atletaDe(username).getId();
+    }
+
+    private Atleta atletaDe(String username) {
         Usuario u = usuario(username);
         if (u.getAtleta() == null) {
             throw new NoEsTuyo();
         }
-        return vista(u.getAtleta());
+        return u.getAtleta();
     }
 
     private Usuario usuario(String username) {
         return usuarioRepo.findByUsernameIgnoreCase(username).orElseThrow(NoEsTuyo::new);
-    }
-
-    private AtletaVista vista(Atleta a) {
-        List<SesionVista> sesiones = a.getSesiones() == null ? List.of() : a.getSesiones().stream()
-                .sorted(Comparator.comparing(Sesion::getFechaInicio).reversed())
-                .map(s -> new SesionVista(s.getNombre(), s.getFechaInicio(), s.getUbicacion(), s.getEstado()))
-                .toList();
-        return new AtletaVista(a.getId(), a.getNombre() + " " + a.getApellido(),
-                a.getCategoria() != null ? a.getCategoria().getNombre() : "—",
-                a.getEspecialidad(), a.getFechaNacimiento(), sesiones);
     }
 }

@@ -1,14 +1,17 @@
 package com.jempe.admin.controller;
 
+import com.jempe.admin.entity.PerfilDeportista;
+import com.jempe.admin.service.AutorreporteForm;
 import com.jempe.admin.service.MiEspacioService;
+import com.jempe.admin.service.PerfilAtletaService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.ExceptionHandler;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.validation.BindingResult;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.security.Principal;
 
@@ -21,6 +24,9 @@ import java.security.Principal;
 public class MiEspacioController {
 
     private final MiEspacioService miEspacioService;
+    private final PerfilAtletaService perfilAtletaService;
+
+    // ── PADRE ────────────────────────────────────────────────────────────────
 
     @GetMapping("/mi-familia")
     public String miFamilia(Principal principal, Model model) {
@@ -35,10 +41,44 @@ public class MiEspacioController {
         return "mi/atleta";
     }
 
+    // ── DEPORTISTA ───────────────────────────────────────────────────────────
+
+    /** Si todavia no completo su perfil (primer ingreso), va directo al formulario. */
     @GetMapping("/mi-perfil")
     public String miPerfil(Principal principal, Model model) {
+        Long atletaId = miEspacioService.atletaIdDe(principal.getName());
+        if (!perfilAtletaService.perfilCompleto(atletaId)) {
+            return formulario(model, perfilAtletaService.formulario(atletaId), true);
+        }
         model.addAttribute("atleta", miEspacioService.perfilDe(principal.getName()));
         return "mi/atleta";
+    }
+
+    @GetMapping("/mi-perfil/editar")
+    public String editar(Principal principal, Model model) {
+        Long atletaId = miEspacioService.atletaIdDe(principal.getName());
+        return formulario(model, perfilAtletaService.formulario(atletaId),
+                !perfilAtletaService.perfilCompleto(atletaId));
+    }
+
+    @PostMapping("/mi-perfil")
+    public String guardar(@Valid @ModelAttribute("form") AutorreporteForm form, BindingResult br,
+                          Principal principal, Model model, RedirectAttributes ra) {
+        Long atletaId = miEspacioService.atletaIdDe(principal.getName());
+        if (br.hasErrors()) {
+            return formulario(model, form, !perfilAtletaService.perfilCompleto(atletaId));
+        }
+        perfilAtletaService.guardarAutorreporte(atletaId, form, principal.getName());
+        ra.addFlashAttribute("exito", "Perfil guardado.");
+        return "redirect:/mi-perfil";
+    }
+
+    private String formulario(Model model, AutorreporteForm form, boolean primeraVez) {
+        model.addAttribute("form", form);
+        model.addAttribute("primeraVez", primeraVez);
+        model.addAttribute("modalidades", PerfilDeportista.Modalidad.values());
+        model.addAttribute("estados", PerfilDeportista.Estado.values());
+        return "mi/perfil-form";
     }
 
     /** Datos ajenos o inexistentes: 404, sin revelar si el atleta existe. */

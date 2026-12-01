@@ -11,6 +11,8 @@ public interface AtletaRepository extends JpaRepository<Atleta, Long> {
 
     long countByCategoriaId(Long categoriaId);
 
+    List<Atleta> findByCategoriaIdOrderByApellidoAscNombreAsc(Long categoriaId);
+
     @Query("SELECT a FROM Atleta a WHERE a.activo = true ORDER BY a.apellido, a.nombre")
     List<Atleta> findAllActivos();
 

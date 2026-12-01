@@ -55,7 +55,6 @@ class AccesoYConsentimientoTest {
     @Autowired private CategoriaRepository categoriaRepo;
     @Autowired private EntrenadorRepository entrenadorRepo;
     @Autowired private PasswordEncoder passwordEncoder;
-    @Autowired private com.jempe.admin.service.CategoriaService categoriaService;
 
     // ── Invitacion de PADRE + consentimiento ─────────────────────────────────
 
@@ -290,19 +289,6 @@ class AccesoYConsentimientoTest {
     @WithMockUser(roles = "ENTRENADOR")
     void elEntrenadorNoVeLaPantallaDeUsuarios() throws Exception {
         mvc.perform(get("/usuarios")).andExpect(status().isForbidden());
-    }
-
-    // ── Categorias: nunca se borran atletas en cascada ───────────────────────
-
-    @Test
-    void noSePuedeBorrarUnaCategoriaConAtletas() {
-        Atleta a = nuevoAtleta(null, LocalDate.now().minusYears(20));
-        Long categoriaId = a.getCategoria().getId();
-
-        assertThatThrownBy(() -> categoriaService.deleteById(categoriaId))
-                .isInstanceOf(IllegalStateException.class)
-                .hasMessageContaining("atleta");
-        assertThat(atletaRepo.findById(a.getId())).isPresent();
     }
 
     // ── Auxiliares ───────────────────────────────────────────────────────────

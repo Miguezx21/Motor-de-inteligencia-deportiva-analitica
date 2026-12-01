@@ -39,6 +39,7 @@ class SeguridadPorRolTest {
 
     @Autowired private MockMvc mvc;
     @Autowired private UsuarioRepository usuarioRepository;
+    @Autowired private com.jempe.admin.repository.CategoriaRepository categoriaRepository;
     @Value("${app.admin.user}") private String adminUser;
 
     // ── Usuarios en la tabla "usuario" ────────────────────────────────────────
@@ -82,8 +83,12 @@ class SeguridadPorRolTest {
         @Test void gestionaAtletas() throws Exception {
             mvc.perform(get("/atletas/nuevo")).andExpect(status().isOk());
         }
-        @Test void gestionaCategorias() throws Exception {
-            mvc.perform(get("/categorias/nueva")).andExpect(status().isOk());
+        @Test void veLosAtletasDeUnaCategoria() throws Exception {
+            Long id = categoriaRepository.findByNombre("Juvenil").orElseThrow().getId();
+            mvc.perform(get("/categorias/" + id)).andExpect(status().isOk());
+        }
+        @Test void noPuedeCrearCategorias() throws Exception {
+            mvc.perform(get("/categorias/nueva")).andExpect(status().isForbidden());
         }
         @Test void veElListadoDeSesiones() throws Exception {
             mvc.perform(get("/sesiones")).andExpect(status().isOk());

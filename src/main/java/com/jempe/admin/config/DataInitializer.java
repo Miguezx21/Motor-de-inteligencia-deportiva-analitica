@@ -26,29 +26,15 @@ public class DataInitializer implements CommandLineRunner {
 
     @Override
     public void run(String... args) {
-        if (categoriaRepository.count() > 0) {
+        if (atletaRepository.count() > 0) {
             log.info("DataInitializer: datos ya existen, omitiendo seed.");
             return;
         }
         log.info("DataInitializer: cargando datos de demostración...");
 
-        // Categorías WSA (World Skate America) — Clubes Mayores 2026
-        Categoria prejuvenil = new Categoria();
-        prejuvenil.setNombre("Prejuvenil");
-        prejuvenil.setRangoEdad("14 años");
-        prejuvenil.setDescripcion("Categoría Prejuvenil WSA — 14 años");
-
-        Categoria juvenil = new Categoria();
-        juvenil.setNombre("Juvenil");
-        juvenil.setRangoEdad("15-17 años");
-        juvenil.setDescripcion("Categoría Juvenil WSA — 15 a 17 años");
-
-        Categoria mayores = new Categoria();
-        mayores.setNombre("Mayores");
-        mayores.setRangoEdad("18+ años");
-        mayores.setDescripcion("Categoría Mayores WSA — 18 años en adelante");
-
-        categoriaRepository.saveAll(List.of(prejuvenil, juvenil, mayores));
+        // Las categorias son fijas (migracion V6): solo se buscan.
+        Categoria juvenil = categoriaRepository.findByNombre("Juvenil").orElseThrow();
+        Categoria mayores = categoriaRepository.findByNombre("Mayores").orElseThrow();
 
         Entrenador alexis = new Entrenador();
         alexis.setCedula("1723456789");

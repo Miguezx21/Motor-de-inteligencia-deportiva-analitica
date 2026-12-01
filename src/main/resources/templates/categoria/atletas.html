@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{layout/base :: layout(~{::title-text}, ~{::main-content})}">
+<th:block th:fragment="title-text" th:text="${categoria.nombre}">Categoría</th:block>
+<th:block th:fragment="main-content">
+<div class="card">
+  <div class="card-header">
+    <h2 th:text="'🏷️ ' + ${categoria.nombre} + ' · ' + ${categoria.rangoEdad}">Categoría</h2>
+    <a th:href="@{/categorias}" class="btn btn-outline btn-sm" style="color:#fff;border-color:#fff">← Volver</a>
+  </div>
+  <div class="card-body">
+    <p th:if="${#lists.isEmpty(atletas)}" style="color:#888">Todavía no hay atletas en esta categoría.</p>
+    <div class="table-wrapper" th:unless="${#lists.isEmpty(atletas)}">
+      <table>
+        <thead><tr><th>Atleta</th><th>Nacimiento</th><th>Especialidad</th><th>Estado</th><th></th></tr></thead>
+        <tbody>
+          <tr th:each="a : ${atletas}">
+            <td th:text="${a.nombreCompleto()}"></td>
+            <td th:text="${#temporals.format(a.fechaNacimiento(), 'dd/MM/yyyy')}"></td>
+            <td th:text="${a.especialidad() ?: '—'}"></td>
+            <td><span th:class="${a.activo()} ? 'badge badge-success' : 'badge badge-danger'"
+                      th:text="${a.activo()} ? 'Activo' : 'Inactivo'"></span></td>
+            <td>
+              <a sec:authorize="hasRole('ENTRENADOR')" th:href="@{/seguimiento/atleta/{id}(id=${a.id()})}" class="btn btn-outline btn-sm">Seguimiento</a>
+              <a sec:authorize="hasRole('ADMIN')" th:href="@{/atletas/editar/{id}(id=${a.id()})}" class="btn btn-outline btn-sm">Editar ficha</a>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+</th:block>
+</html>

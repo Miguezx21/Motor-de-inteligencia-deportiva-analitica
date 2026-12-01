@@ -1,32 +1,21 @@
 <!DOCTYPE html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org"
-      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
       th:replace="~{layout/base :: layout(~{::title-text}, ~{::main-content})}">
 <th:block th:fragment="title-text">Categorías</th:block>
 <th:block th:fragment="main-content">
 <div class="card">
-  <div class="card-header">
-    <h2>🏷️ Categorías</h2>
-    <a sec:authorize="hasRole('ADMIN')" th:href="@{/categorias/nueva}" class="btn btn-accent btn-sm">+ Nueva</a>
-  </div>
+  <div class="card-header"><h2>🏷️ Categorías</h2></div>
   <div class="card-body">
     <div class="table-wrapper">
       <table>
-        <thead><tr><th>#</th><th>Nombre</th><th>Rango Edad</th><th>Descripción</th><th>Acciones</th></tr></thead>
+        <thead><tr><th>Categoría</th><th>Edad</th><th>Atletas</th><th></th></tr></thead>
         <tbody>
           <tr th:each="c : ${categorias}">
-            <td th:text="${c.id}"></td>
-            <td th:text="${c.nombre}"></td>
-            <td th:text="${c.rangoEdad}"></td>
-            <td th:text="${c.descripcion}"></td>
-            <td style="display:flex;gap:.5rem">
-              <a sec:authorize="hasRole('ADMIN')" th:href="@{/categorias/editar/{id}(id=${c.id})}" class="btn btn-outline btn-sm">✏️ Editar</a>
-              <form sec:authorize="hasRole('ADMIN')" th:action="@{/categorias/eliminar/{id}(id=${c.id})}" method="post" onsubmit="return confirm('¿Eliminar?')">
-                <button type="submit" class="btn btn-danger btn-sm">🗑️</button>
-              </form>
-            </td>
+            <td><strong th:text="${c.nombre()}"></strong></td>
+            <td th:text="${c.rangoEdad()}"></td>
+            <td th:text="${c.atletas()}"></td>
+            <td><a th:href="@{/categorias/{id}(id=${c.id()})}" class="btn btn-outline btn-sm">Ver atletas</a></td>
           </tr>
-          <tr th:if="${#lists.isEmpty(categorias)}"><td colspan="5" style="text-align:center;color:#888;padding:2rem">Sin categorías registradas</td></tr>
         </tbody>
       </table>
     </div>

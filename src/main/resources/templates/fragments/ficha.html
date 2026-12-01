@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<body>
+<!--
+  Ficha del atleta compartida por Mi perfil, Mi familia y Seguimiento.
+  Espera en el modelo: atleta (FichaAtleta).
+  Si atleta.sensiblesVisibles() es false, % grasa y masa muscular no se muestran.
+-->
+<th:block th:fragment="ficha">
+
+<div class="card">
+  <div class="card-header"><h2>🙋 Cómo está</h2></div>
+  <div class="card-body">
+    <p th:if="${atleta.perfil() == null}" style="color:#888">Todavía no completó su perfil.</p>
+    <div class="form-grid-2" th:if="${atleta.perfil() != null}">
+      <div><span class="form-label">Estado actual</span>
+        <p><strong th:text="${atleta.perfil().estado()}">Disponible</strong>
+          <span th:if="${atleta.perfil().estadoNota()}" th:text="' — ' + ${atleta.perfil().estadoNota()}"></span></p></div>
+      <div><span class="form-label">Modalidad preferida</span>
+        <p th:text="${atleta.perfil().modalidad()}">Velocidad</p></div>
+      <div><span class="form-label">Objetivo a corto plazo</span>
+        <p th:text="${atleta.perfil().objetivoCorto() ?: '—'}"></p></div>
+      <div><span class="form-label">Objetivo a largo plazo</span>
+        <p th:text="${atleta.perfil().objetivoLargo() ?: '—'}"></p></div>
+      <div><span class="form-label">Competencia objetivo</span>
+        <p th:text="${atleta.perfil().competenciaObjetivo() ?: '—'}"></p></div>
+      <div><span class="form-label">Experiencia</span>
+        <p><span th:text="${atleta.perfil().aniosPracticando() ?: '—'}"></span> años ·
+           <span th:text="${atleta.perfil().horasSemanales() ?: '—'}"></span> h/semana</p></div>
+    </div>
+    <p th:if="${atleta.perfil() != null}" style="color:#888;font-size:.8rem;margin-top:.5rem"
+       th:text="'Actualizado el ' + ${#temporals.format(atleta.perfil().actualizadoEn(), 'dd/MM/yyyy')}"></p>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header"><h2>📏 Mediciones</h2></div>
+  <div class="card-body">
+    <p th:if="${#lists.isEmpty(atleta.mediciones())}" style="color:#888">Sin mediciones todavía.</p>
+    <div class="table-wrapper" th:unless="${#lists.isEmpty(atleta.mediciones())}">
+      <table>
+        <thead>
+          <tr>
+            <th>Fecha</th><th>Talla (cm)</th><th>Peso (kg)</th><th>IMC</th><th>Envergadura (cm)</th>
+            <th th:if="${atleta.sensiblesVisibles()}">Masa muscular (kg)</th>
+            <th th:if="${atleta.sensiblesVisibles()}">% grasa</th>
+            <th>Origen</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr th:each="m : ${atleta.mediciones()}">
+            <td th:text="${#temporals.format(m.fecha(), 'dd/MM/yyyy')}"></td>
+            <td th:text="${m.tallaCm() ?: '—'}"></td>
+            <td th:text="${m.pesoKg() ?: '—'}"></td>
+            <td th:text="${m.imc() ?: '—'}"></td>
+            <td th:text="${m.envergaduraCm() ?: '—'}"></td>
+            <td th:if="${atleta.sensiblesVisibles()}" th:text="${m.masaMuscularKg() ?: '—'}"></td>
+            <td th:if="${atleta.sensiblesVisibles()}" th:text="${m.grasaPct() ?: '—'}"></td>
+            <td><span th:text="${m.origen()}"></span>
+                <span th:if="${m.metodo()}" style="color:#888;font-size:.8rem" th:text="'· ' + ${m.metodo()}"></span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header"><h2>📋 Sesiones</h2></div>
+  <div class="card-body">
+    <p th:if="${#lists.isEmpty(atleta.sesiones())}" style="color:#888">Aún no tiene sesiones registradas.</p>
+    <div class="table-wrapper" th:unless="${#lists.isEmpty(atleta.sesiones())}">
+      <table>
+        <thead><tr><th>Sesión</th><th>Fecha</th><th>Lugar</th><th>Estado</th></tr></thead>
+        <tbody>
+          <tr th:each="s : ${atleta.sesiones()}">
+            <td th:text="${s.nombre()}"></td>
+            <td th:text="${#temporals.format(s.fechaInicio(), 'dd/MM/yyyy HH:mm')}"></td>
+            <td th:text="${s.ubicacion() ?: '—'}"></td>
+            <td th:text="${s.estado()}"></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+</th:block>
+</body>
+</html>

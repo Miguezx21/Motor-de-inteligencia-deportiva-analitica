@@ -35,17 +35,15 @@ public class Atleta {
     @Column(length = 20)
     private String especialidad; // "Velocidad" o "Fondo" — opcional
 
-    @Column(precision = 5)
-    private Double peso;
-
-    @Column(precision = 5)
-    private Double talla;
-
     @Column(length = 20)
     private String lateralidad;
 
     @Column(nullable = false)
     private Boolean activo = true;
+
+    /** El ENTRENADOR decide si el atleta ve su % grasa y masa muscular. */
+    @Column(name = "mostrar_datos_sensibles", nullable = false)
+    private Boolean mostrarDatosSensibles = false;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "categoria_id", nullable = false)

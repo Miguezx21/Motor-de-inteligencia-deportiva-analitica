@@ -9,13 +9,13 @@
     <p th:if="${#lists.isEmpty(hijos)}">Todavía no hay atletas vinculados a tu cuenta. Consulta con el club.</p>
     <div class="table-wrapper" th:unless="${#lists.isEmpty(hijos)}">
       <table>
-        <thead><tr><th>Atleta</th><th>Categoría</th><th>Especialidad</th><th>Sesiones</th><th></th></tr></thead>
+        <thead><tr><th>Atleta</th><th>Categoría</th><th>Estado</th><th>Última medición</th><th></th></tr></thead>
         <tbody>
           <tr th:each="h : ${hijos}">
             <td th:text="${h.nombreCompleto()}"></td>
             <td th:text="${h.categoria()}"></td>
-            <td th:text="${h.especialidad() != null ? h.especialidad() : '—'}"></td>
-            <td th:text="${#lists.size(h.sesiones())}"></td>
+            <td th:text="${h.perfil() != null ? h.perfil().estado() : 'Perfil pendiente'}"></td>
+            <td th:text="${h.ultimaMedicion() != null ? #temporals.format(h.ultimaMedicion().fecha(), 'dd/MM/yyyy') : '—'}"></td>
             <td><a th:href="@{/mi-familia/atleta/{id}(id=${h.id()})}" class="btn btn-outline btn-sm">Ver</a></td>
           </tr>
         </tbody>

@@ -7,7 +7,10 @@ import org.springframework.security.config.annotation.method.configuration.Enabl
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.web.authentication.AuthenticationSuccessHandler;
+import org.springframework.security.web.util.matcher.RegexRequestMatcher;
 import org.springframework.security.web.SecurityFilterChain;
 
 /**
@@ -17,13 +20,14 @@ import org.springframework.security.web.SecurityFilterChain;
  * Las reglas se evaluan de arriba hacia abajo: gana la PRIMERA que coincide.
  * Lo que no esta permitido explicitamente queda denegado (denyAll al final).
  *
- * Matriz actual (Fase 1b):
+ * Matriz actual (Fase 2):
  *   Recurso        | ADMIN            | ENTRENADOR       | PADRE | DEPORTISTA
- *   Categorias     | ver + gestionar  | ver              |   -   |    -
+ *   Categorias     | ver (fijas)      | ver (fijas)      |   -   |    -
  *   Entrenadores   | ver + gestionar  | ver              |   -   |    -
  *   Padres/Tutores | ver + gestionar  | ver              |   -   |    -
  *   Atletas        | ver + gestionar  | ver              |   -   |    -
  *   Sesiones       | ver              | ver + gestionar  |   -   |    -
+ *   Seguimiento    |   -              | ver + medir      |   -   |    -
  *   Usuarios       | gestionar        |   -              |   -   |    -
  *   Mi familia     |   -              |   -              | sus hijos |  -
  *   Mi perfil      |   -              |   -              |   -   | el suyo
@@ -43,6 +47,22 @@ public class SecurityConfig {
         return new BCryptPasswordEncoder();
     }
 
+    /**
+     * Despues del login cada rol cae en SU pantalla:
+     * DEPORTISTA -> Mi perfil (la primera vez, a completarlo), PADRE -> Mi familia,
+     * ADMIN y ENTRENADOR -> Dashboard.
+     */
+    private AuthenticationSuccessHandler destinoSegunRol() {
+        return (request, response, authentication) -> {
+            String destino = "/dashboard";
+            for (GrantedAuthority a : authentication.getAuthorities()) {
+                if ("ROLE_DEPORTISTA".equals(a.getAuthority())) destino = "/mi-perfil";
+                if ("ROLE_PADRE".equals(a.getAuthority()))      destino = "/mi-familia";
+            }
+            response.sendRedirect(request.getContextPath() + destino);
+        };
+    }
+
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
@@ -54,10 +74,15 @@ public class SecurityConfig {
                 .requestMatchers("/invitacion/**", "/recuperar", "/recuperar/**").permitAll()
                 .requestMatchers("/h2-console/**").permitAll() // solo existe en el perfil local
 
-                // Configuracion y personas: ADMIN gestiona, ENTRENADOR solo consulta el listado
-                .requestMatchers(HttpMethod.GET, "/categorias", "/entrenadores", "/padres", "/atletas")
+                // Categorias: catalogo fijo, solo lectura (ver cada una con sus atletas)
+                .requestMatchers(HttpMethod.GET, "/categorias").hasAnyRole(ADMIN, ENTRENADOR)
+                .requestMatchers(new RegexRequestMatcher("^/categorias/\\d+$", "GET")).hasAnyRole(ADMIN, ENTRENADOR)
+                .requestMatchers("/categorias/**").denyAll()
+
+                // Personas: ADMIN gestiona, ENTRENADOR solo consulta el listado
+                .requestMatchers(HttpMethod.GET, "/entrenadores", "/padres", "/atletas")
                     .hasAnyRole(ADMIN, ENTRENADOR)
-                .requestMatchers("/categorias/**", "/entrenadores/**", "/padres/**", "/atletas/**")
+                .requestMatchers("/entrenadores/**", "/padres/**", "/atletas/**")
                     .hasRole(ADMIN)
 
                 // Sesiones: ENTRENADOR gestiona, ADMIN solo consulta el listado
@@ -70,9 +95,12 @@ public class SecurityConfig {
                 // Cuentas de acceso: solo ADMIN
                 .requestMatchers("/usuarios", "/usuarios/**").hasRole(ADMIN)
 
+                // Seguimiento (perfil, mediciones, datos sensibles): solo ENTRENADOR
+                .requestMatchers("/seguimiento", "/seguimiento/**").hasRole(ENTRENADOR)
+
                 // Espacio propio: cada uno solo ve lo suyo (verificado tambien en MiEspacioService)
                 .requestMatchers("/mi-familia", "/mi-familia/**").hasRole("PADRE")
-                .requestMatchers("/mi-perfil").hasRole("DEPORTISTA")
+                .requestMatchers("/mi-perfil", "/mi-perfil/**").hasRole("DEPORTISTA")
 
                 // Todos los roles autenticados
                 .requestMatchers("/", "/dashboard").authenticated()
@@ -82,7 +110,7 @@ public class SecurityConfig {
             )
             .formLogin(form -> form
                 .loginPage("/login")
-                .defaultSuccessUrl("/dashboard", true)
+                .successHandler(destinoSegunRol())
                 .permitAll()
             )
             .logout(logout -> logout
