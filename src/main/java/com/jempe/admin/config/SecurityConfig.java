@@ -28,6 +28,7 @@ import org.springframework.security.web.SecurityFilterChain;
  *   Atletas        | ver + gestionar  | ver              |   -   |    -
  *   Sesiones       | ver              | ver + gestionar  |   -   |    -
  *   Seguimiento    |   -              | ver + medir      |   -   |    -
+ *   Pruebas (cat.) |   -              | gestionar        |   -   |    -
  *   Usuarios       | gestionar        |   -              |   -   |    -
  *   Mi familia     |   -              |   -              | sus hijos |  -
  *   Mi perfil      |   -              |   -              |   -   | el suyo
@@ -97,6 +98,7 @@ public class SecurityConfig {
 
                 // Seguimiento (perfil, mediciones, datos sensibles): solo ENTRENADOR
                 .requestMatchers("/seguimiento", "/seguimiento/**").hasRole(ENTRENADOR)
+                .requestMatchers("/pruebas", "/pruebas/**").hasRole(ENTRENADOR)
 
                 // Espacio propio: cada uno solo ve lo suyo (verificado tambien en MiEspacioService)
                 .requestMatchers("/mi-familia", "/mi-familia/**").hasRole("PADRE")

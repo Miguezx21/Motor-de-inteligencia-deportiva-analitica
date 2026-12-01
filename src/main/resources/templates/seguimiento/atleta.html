@@ -79,6 +79,57 @@
   </div>
 </div>
 
+<div class="card">
+  <div class="card-header"><h2>⏱️ Registrar resultado de prueba</h2></div>
+  <div class="card-body">
+    <form th:action="@{/seguimiento/atleta/{id}/resultado(id=${atleta.id()})}" th:object="${resultado}" method="post">
+      <div class="form-grid-2">
+        <div class="form-group">
+          <label class="form-label">Prueba</label>
+          <select class="form-control" th:classappend="${#fields.hasErrors('pruebaId')} ? 'is-invalid'" th:field="*{pruebaId}">
+            <option value="">— Elige —</option>
+            <option th:each="p : ${pruebas}" th:value="${p.id}" th:text="${p.nombre} + ' (' + ${p.unidad} + ')'"></option>
+          </select>
+          <span class="invalid-feedback" th:if="${#fields.hasErrors('pruebaId')}" th:errors="*{pruebaId}"></span>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Fecha</label>
+          <input class="form-control" th:classappend="${#fields.hasErrors('fecha')} ? 'is-invalid'" type="date" th:field="*{fecha}">
+          <span class="invalid-feedback" th:if="${#fields.hasErrors('fecha')}" th:errors="*{fecha}"></span>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Resultado</label>
+          <input class="form-control" th:classappend="${#fields.hasErrors('valor')} ? 'is-invalid'" type="number" step="0.01" th:field="*{valor}">
+          <span class="invalid-feedback" th:if="${#fields.hasErrors('valor')}" th:errors="*{valor}"></span>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Condiciones</label>
+          <input class="form-control" type="text" th:field="*{condiciones}" maxlength="300" placeholder="Ej: soleado, pista seca">
+        </div>
+        <div class="form-group">
+          <label class="form-label">FC media (lpm)</label>
+          <input class="form-control" th:classappend="${#fields.hasErrors('fcMedia')} ? 'is-invalid'" type="number" th:field="*{fcMedia}">
+          <span class="invalid-feedback" th:if="${#fields.hasErrors('fcMedia')}" th:errors="*{fcMedia}"></span>
+        </div>
+        <div class="form-group">
+          <label class="form-label">FC máxima (lpm)</label>
+          <input class="form-control" th:classappend="${#fields.hasErrors('fcMax')} ? 'is-invalid'" type="number" th:field="*{fcMax}">
+          <span class="invalid-feedback" th:if="${#fields.hasErrors('fcMax')}" th:errors="*{fcMax}"></span>
+        </div>
+      </div>
+      <button type="submit" class="btn btn-accent" style="margin-top:1rem">Guardar resultado</button>
+    </form>
+
+    <h3 style="margin:1.5rem 0 .5rem">Pedir que repita una prueba</h3>
+    <div style="display:flex;gap:.5rem;flex-wrap:wrap">
+      <form th:each="p : ${pruebas}" th:action="@{/seguimiento/atleta/{id}/repetir(id=${atleta.id()})}" method="post">
+        <input type="hidden" name="pruebaId" th:value="${p.id}">
+        <button type="submit" class="btn btn-outline btn-sm" th:text="'↻ ' + ${p.nombre}">Repetir</button>
+      </form>
+    </div>
+  </div>
+</div>
+
 <th:block th:replace="~{fragments/ficha :: ficha}"></th:block>
 </th:block>
 </html>

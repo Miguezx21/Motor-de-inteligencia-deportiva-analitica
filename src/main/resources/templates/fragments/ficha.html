@@ -16,6 +16,8 @@
       <div><span class="form-label">Estado actual</span>
         <p><strong th:text="${atleta.perfil().estado()}">Disponible</strong>
           <span th:if="${atleta.perfil().estadoNota()}" th:text="' — ' + ${atleta.perfil().estadoNota()}"></span></p></div>
+      <div><span class="form-label">Rama</span>
+        <p th:text="${atleta.perfil().rama() ?: '—'}">Damas</p></div>
       <div><span class="form-label">Modalidad preferida</span>
         <p th:text="${atleta.perfil().modalidad()}">Velocidad</p></div>
       <div><span class="form-label">Objetivo a corto plazo</span>
@@ -58,6 +60,34 @@
             <td th:if="${atleta.sensiblesVisibles()}" th:text="${m.grasaPct() ?: '—'}"></td>
             <td><span th:text="${m.origen()}"></span>
                 <span th:if="${m.metodo()}" style="color:#888;font-size:.8rem" th:text="'· ' + ${m.metodo()}"></span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header"><h2>⏱️ Pruebas físicas</h2></div>
+  <div class="card-body">
+    <div th:unless="${#lists.isEmpty(atleta.pruebasPendientes())}" class="alert alert-info" style="margin-bottom:1rem">
+      <strong>Pendientes:</strong>
+      <details th:each="p : ${atleta.pruebasPendientes()}" style="margin-top:.4rem">
+        <summary th:text="${p.nombre()} + ' (' + ${p.capacidad()} + ')'"></summary>
+        <p style="margin:.4rem 0 0 1rem;font-size:.85rem" th:text="${p.protocolo()}"></p>
+      </details>
+    </div>
+    <p th:if="${#lists.isEmpty(atleta.resultados())}" style="color:#888">Sin resultados todavía.</p>
+    <div class="table-wrapper" th:unless="${#lists.isEmpty(atleta.resultados())}">
+      <table>
+        <thead><tr><th>Fecha</th><th>Prueba</th><th>Resultado</th><th>FC media / máx</th><th>Condiciones</th></tr></thead>
+        <tbody>
+          <tr th:each="r : ${atleta.resultados()}">
+            <td th:text="${#temporals.format(r.fecha(), 'dd/MM/yyyy')}"></td>
+            <td th:text="${r.prueba()}"></td>
+            <td><strong th:text="${r.valor()} + ' ' + ${r.unidad()}"></strong></td>
+            <td th:text="(${r.fcMedia()} ?: '—') + ' / ' + (${r.fcMax()} ?: '—')"></td>
+            <td th:text="${r.condiciones() ?: '—'}"></td>
           </tr>
         </tbody>
       </table>

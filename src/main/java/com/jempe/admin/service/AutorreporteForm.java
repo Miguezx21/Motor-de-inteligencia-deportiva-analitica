@@ -9,6 +9,9 @@ import lombok.Setter;
 @Getter @Setter
 public class AutorreporteForm {
 
+    @NotNull(message = "Indica tu rama")
+    private PerfilDeportista.Rama rama;
+
     @NotNull(message = "Elige tu modalidad preferida")
     private PerfilDeportista.Modalidad modalidadPreferida;
 

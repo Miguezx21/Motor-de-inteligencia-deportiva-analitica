@@ -15,9 +15,15 @@ import java.util.List;
 public record FichaAtleta(Long id, String nombreCompleto, String categoria, String especialidad,
                           LocalDate fechaNacimiento, Perfil perfil, List<Medicion> mediciones,
                           boolean sensiblesVisibles, boolean mostrarDatosSensibles,
-                          List<Sesion> sesiones) {
+                          List<Sesion> sesiones, List<Pendiente> pruebasPendientes,
+                          List<Resultado> resultados) {
 
-    public record Perfil(String modalidad, String estado, String estadoNota, String objetivoCorto,
+    public record Pendiente(Long pruebaId, String nombre, String capacidad, String protocolo) { }
+
+    public record Resultado(LocalDate fecha, String prueba, String capacidad, Double valor, String unidad,
+                            Integer fcMedia, Integer fcMax, String condiciones) { }
+
+    public record Perfil(String rama, String modalidad, String estado, String estadoNota, String objetivoCorto,
                          String objetivoLargo, String competenciaObjetivo, Integer aniosPracticando,
                          Integer horasSemanales, LocalDateTime actualizadoEn) { }
 

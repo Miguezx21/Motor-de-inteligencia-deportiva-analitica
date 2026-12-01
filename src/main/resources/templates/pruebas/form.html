@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title-text}, ~{::main-content})}">
+<th:block th:fragment="title-text">Prueba física</th:block>
+<th:block th:fragment="main-content">
+<div class="card">
+  <div class="card-header">
+    <h2 th:text="${prueba.id == null} ? '⏱️ Nueva prueba' : '⏱️ Editar prueba'">Prueba</h2>
+    <a th:href="@{/pruebas}" class="btn btn-outline btn-sm" style="color:#fff;border-color:#fff">← Volver</a>
+  </div>
+  <div class="card-body">
+    <form th:action="@{/pruebas/guardar}" th:object="${prueba}" method="post">
+      <input type="hidden" th:field="*{id}">
+      <div class="form-grid-2">
+        <div class="form-group">
+          <label class="form-label">Nombre</label>
+          <input class="form-control" th:classappend="${#fields.hasErrors('nombre')} ? 'is-invalid'" type="text" th:field="*{nombre}" maxlength="100">
+          <span class="invalid-feedback" th:if="${#fields.hasErrors('nombre')}" th:errors="*{nombre}"></span>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Qué mide</label>
+          <select class="form-control" th:classappend="${#fields.hasErrors('capacidad')} ? 'is-invalid'" th:field="*{capacidad}">
+            <option value="">— Elige —</option>
+            <option th:each="c : ${capacidades}" th:value="${c}" th:text="${c.etiqueta}"></option>
+          </select>
+          <span class="invalid-feedback" th:if="${#fields.hasErrors('capacidad')}" th:errors="*{capacidad}"></span>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Unidad del resultado</label>
+          <input class="form-control" th:classappend="${#fields.hasErrors('unidad')} ? 'is-invalid'" type="text" th:field="*{unidad}" maxlength="20" placeholder="m, s, vueltas…">
+          <span class="invalid-feedback" th:if="${#fields.hasErrors('unidad')}" th:errors="*{unidad}"></span>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Mejor resultado</label>
+          <select class="form-control" th:field="*{mayorEsMejor}">
+            <option value="true">Más es mejor (ej: metros)</option>
+            <option value="false">Menos es mejor (ej: segundos)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">¿Obligatoria para atletas nuevos?</label>
+          <select class="form-control" th:field="*{obligatoria}">
+            <option value="true">Sí</option>
+            <option value="false">No</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Estado</label>
+          <select class="form-control" th:field="*{activa}">
+            <option value="true">Activa</option>
+            <option value="false">Inactiva</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Protocolo</label>
+        <textarea class="form-control" th:classappend="${#fields.hasErrors('protocolo')} ? 'is-invalid'" th:field="*{protocolo}" rows="5" maxlength="1500"></textarea>
+        <span class="invalid-feedback" th:if="${#fields.hasErrors('protocolo')}" th:errors="*{protocolo}"></span>
+      </div>
+      <button type="submit" class="btn btn-accent" style="margin-top:1rem">Guardar</button>
+    </form>
+  </div>
+</div>
+</th:block>
+</html>

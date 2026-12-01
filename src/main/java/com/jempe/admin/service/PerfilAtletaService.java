@@ -30,6 +30,7 @@ public class PerfilAtletaService {
     private final AtletaRepository atletaRepo;
     private final PerfilDeportistaRepository perfilRepo;
     private final MedicionBiometricaRepository medicionRepo;
+    private final PruebaService pruebaService;
 
     /** Fila del listado de Seguimiento (ENTRENADOR). */
     public record FilaSeguimiento(Long atletaId, String nombre, String categoria, String estado,
@@ -46,6 +47,7 @@ public class PerfilAtletaService {
         boolean visibles = !ocultarSensibles || Boolean.TRUE.equals(a.getMostrarDatosSensibles());
 
         FichaAtleta.Perfil perfil = perfilRepo.findByAtletaId(a.getId()).map(p -> new FichaAtleta.Perfil(
+                p.getRama() != null ? p.getRama().getEtiqueta() : null,
                 p.getModalidadPreferida() != null ? p.getModalidadPreferida().getEtiqueta() : null,
                 p.getEstadoActual() != null ? p.getEstadoActual().getEtiqueta() : null,
                 p.getEstadoNota(), p.getObjetivoCorto(), p.getObjetivoLargo(), p.getCompetenciaObjetivo(),
@@ -69,7 +71,12 @@ public class PerfilAtletaService {
         return new FichaAtleta(a.getId(), a.getNombre() + " " + a.getApellido(),
                 a.getCategoria() != null ? a.getCategoria().getNombre() : "—",
                 a.getEspecialidad(), a.getFechaNacimiento(), perfil, mediciones,
-                visibles, Boolean.TRUE.equals(a.getMostrarDatosSensibles()), sesiones);
+                visibles, Boolean.TRUE.equals(a.getMostrarDatosSensibles()), sesiones,
+                pruebaService.pendientes(a.getId()).stream()
+                        .map(p -> new FichaAtleta.Pendiente(p.getId(), p.getNombre(),
+                                p.getCapacidad().getEtiqueta(), p.getProtocolo()))
+                        .toList(),
+                pruebaService.resultados(a.getId()));
     }
 
     @Transactional(readOnly = true)
@@ -89,6 +96,7 @@ public class PerfilAtletaService {
     public AutorreporteForm formulario(Long atletaId) {
         AutorreporteForm f = new AutorreporteForm();
         perfilRepo.findByAtletaId(atletaId).ifPresent(p -> {
+            f.setRama(p.getRama());
             f.setModalidadPreferida(p.getModalidadPreferida());
             f.setEstadoActual(p.getEstadoActual());
             f.setEstadoNota(p.getEstadoNota());
@@ -115,6 +123,7 @@ public class PerfilAtletaService {
             nuevo.setAtleta(a);
             return nuevo;
         });
+        p.setRama(f.getRama());
         p.setModalidadPreferida(f.getModalidadPreferida());
         p.setEstadoActual(f.getEstadoActual());
         p.setEstadoNota(limpio(f.getEstadoNota()));

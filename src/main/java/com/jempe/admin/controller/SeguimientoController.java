@@ -3,6 +3,8 @@ package com.jempe.admin.controller;
 import com.jempe.admin.entity.MedicionBiometrica;
 import com.jempe.admin.service.MedicionForm;
 import com.jempe.admin.service.PerfilAtletaService;
+import com.jempe.admin.service.PruebaService;
+import com.jempe.admin.service.ResultadoForm;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
@@ -20,6 +22,7 @@ import java.security.Principal;
 public class SeguimientoController {
 
     private final PerfilAtletaService perfilAtletaService;
+    private final PruebaService pruebaService;
 
     @GetMapping
     public String lista(Model model) {
@@ -29,7 +32,7 @@ public class SeguimientoController {
 
     @GetMapping("/atleta/{id}")
     public String atleta(@PathVariable Long id, Model model) {
-        return vista(id, new MedicionForm(), model);
+        return vista(id, new MedicionForm(), new ResultadoForm(), model);
     }
 
     @PostMapping("/atleta/{id}/medicion")
@@ -37,10 +40,30 @@ public class SeguimientoController {
                                     @Valid @ModelAttribute("medicion") MedicionForm form, BindingResult br,
                                     Principal principal, Model model, RedirectAttributes ra) {
         if (br.hasErrors()) {
-            return vista(id, form, model);
+            return vista(id, form, new ResultadoForm(), model);
         }
         perfilAtletaService.registrarMedicion(id, form, principal.getName());
         ra.addFlashAttribute("exito", "Medición registrada.");
+        return "redirect:/seguimiento/atleta/" + id;
+    }
+
+    @PostMapping("/atleta/{id}/resultado")
+    public String registrarResultado(@PathVariable Long id,
+                                     @Valid @ModelAttribute("resultado") ResultadoForm form, BindingResult br,
+                                     Principal principal, Model model, RedirectAttributes ra) {
+        if (br.hasErrors()) {
+            return vista(id, new MedicionForm(), form, model);
+        }
+        pruebaService.registrarResultado(id, form, principal.getName());
+        ra.addFlashAttribute("exito", "Resultado registrado.");
+        return "redirect:/seguimiento/atleta/" + id;
+    }
+
+    @PostMapping("/atleta/{id}/repetir")
+    public String pedirRepetir(@PathVariable Long id, @RequestParam Long pruebaId,
+                               Principal principal, RedirectAttributes ra) {
+        pruebaService.pedirRepetir(id, pruebaId, principal.getName());
+        ra.addFlashAttribute("exito", "Prueba marcada como pendiente para el atleta.");
         return "redirect:/seguimiento/atleta/" + id;
     }
 
@@ -63,9 +86,11 @@ public class SeguimientoController {
         return "error";
     }
 
-    private String vista(Long id, MedicionForm form, Model model) {
+    private String vista(Long id, MedicionForm form, ResultadoForm resultado, Model model) {
         model.addAttribute("atleta", perfilAtletaService.fichaParaEntrenador(id));
         model.addAttribute("medicion", form);
+        model.addAttribute("resultado", resultado);
+        model.addAttribute("pruebas", pruebaService.activas());
         model.addAttribute("metodos", MedicionBiometrica.Metodo.values());
         return "seguimiento/atleta";
     }

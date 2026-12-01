@@ -76,6 +76,7 @@ public class MiEspacioController {
     private String formulario(Model model, AutorreporteForm form, boolean primeraVez) {
         model.addAttribute("form", form);
         model.addAttribute("primeraVez", primeraVez);
+        model.addAttribute("ramas", PerfilDeportista.Rama.values());
         model.addAttribute("modalidades", PerfilDeportista.Modalidad.values());
         model.addAttribute("estados", PerfilDeportista.Estado.values());
         return "mi/perfil-form";

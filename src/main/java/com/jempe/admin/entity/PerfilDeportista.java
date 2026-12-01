@@ -31,12 +31,25 @@ public class PerfilDeportista {
         public String getEtiqueta() { return etiqueta; }
     }
 
+    /** Rama de competencia: para comparar solo entre atletas de la misma rama. */
+    public enum Rama {
+        DAMAS("Damas"), VARONES("Varones");
+        private final String etiqueta;
+        Rama(String etiqueta) { this.etiqueta = etiqueta; }
+        public String getEtiqueta() { return etiqueta; }
+    }
+
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
     @OneToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "atleta_id", nullable = false, unique = true)
     private Atleta atleta;
+
+    @Enumerated(EnumType.STRING)
+    @JdbcTypeCode(SqlTypes.VARCHAR)
+    @Column(length = 10)
+    private Rama rama;
 
     @Enumerated(EnumType.STRING)
     @JdbcTypeCode(SqlTypes.VARCHAR)

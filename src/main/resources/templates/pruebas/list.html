@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title-text}, ~{::main-content})}">
+<th:block th:fragment="title-text">Pruebas físicas</th:block>
+<th:block th:fragment="main-content">
+<div class="card">
+  <div class="card-header">
+    <h2>⏱️ Pruebas físicas</h2>
+    <a th:href="@{/pruebas/nueva}" class="btn btn-accent btn-sm">+ Nueva prueba</a>
+  </div>
+  <div class="card-body">
+    <div class="table-wrapper">
+      <table>
+        <thead><tr><th>Prueba</th><th>Mide</th><th>Resultado</th><th>Obligatoria</th><th>Estado</th><th></th></tr></thead>
+        <tbody>
+          <tr th:each="p : ${pruebas}">
+            <td><strong th:text="${p.nombre}"></strong></td>
+            <td th:text="${p.capacidad.etiqueta}"></td>
+            <td th:text="${p.unidad} + (${p.mayorEsMejor} ? ' · más es mejor' : ' · menos es mejor')"></td>
+            <td th:text="${p.obligatoria} ? 'Sí' : 'No'"></td>
+            <td><span th:class="${p.activa} ? 'badge badge-success' : 'badge badge-danger'" th:text="${p.activa} ? 'Activa' : 'Inactiva'"></span></td>
+            <td><a th:href="@{/pruebas/{id}/editar(id=${p.id})}" class="btn btn-outline btn-sm">Editar</a></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+</th:block>
+</html>
