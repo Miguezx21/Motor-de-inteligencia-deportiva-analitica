@@ -1,36 +1,42 @@
+# Render Blueprint de jempe-admin (Spring Boot en Docker).
+# La base de datos es externa (PostgreSQL en Neon): NO se declara aqui.
+# Las variables con sync: false se cargan a mano en el panel de Render
+# (Environment) y nunca se escriben en este archivo.
 services:
   - type: web
     name: jempe-admin
-    runtime: java
+    runtime: docker
+    dockerfilePath: ./Dockerfile
     plan: free
-    buildCommand: ./mvnw clean package -DskipTests
-    startCommand: java -jar target/jempe-admin-1.0.0.jar
     healthCheckPath: /login
     envVars:
-      - key: DB_URL
-        fromDatabase:
-          name: jempe-db
-          property: connectionString
-      - key: DB_DRIVER
-        value: org.postgresql.Driver
-      - key: DB_USERNAME
-        fromDatabase:
-          name: jempe-db
-          property: user
+      # Base de datos (Neon)
+      - key: DB_HOST
+        sync: false
+      - key: DB_PORT
+        value: "5432"
+      - key: DB_NAME
+        sync: false
+      - key: DB_USER
+        sync: false
       - key: DB_PASSWORD
-        fromDatabase:
-          name: jempe-db
-          property: password
+        sync: false
+      # Esquema: solo Flyway lo cambia; Hibernate solo valida
       - key: JPA_DDL_AUTO
-        value: update
+        value: validate
       - key: H2_CONSOLE_ENABLED
         value: "false"
-      - key: ADMIN_USER
-        sync: false
+      # Administrador inicial (solo se usa si no existe ningun ADMIN)
       - key: ADMIN_PASSWORD
         sync: false
-
-databases:
-  - name: jempe-db
-    plan: free
-    databaseName: jempe
+      - key: ADMIN_CORREO
+        sync: false
+      # Correo y enlaces
+      - key: APP_BASE_URL
+        sync: false
+      - key: APP_CORREO_PROVEEDOR
+        value: consola
+      - key: BREVO_API_KEY
+        sync: false
+      - key: CORREO_REMITENTE
+        sync: false
