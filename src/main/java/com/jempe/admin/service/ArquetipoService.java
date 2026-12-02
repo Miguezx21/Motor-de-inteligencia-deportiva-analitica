@@ -16,7 +16,8 @@ import java.util.stream.Collectors;
  *
  * Como se calcula la afinidad (todo al consultar, nada guardado):
  *  1. Se toman los valores mas recientes del atleta: % grasa, % masa muscular
- *     (masa muscular / peso), envergadura / talla y el resultado de cada prueba.
+ *     (masa muscular / peso), el resultado de cada prueba y el indice elastico
+ *     (CMJ / SJ: cuanto aprovecha el rebote de la fase excentrica).
  *  2. Para cada arquetipo se mide cuantas "tolerancias" se aleja el atleta del
  *     valor tipico en cada variable:  z = (valor - tipico) / tolerancia.
  *  3. Parecido = exp(-promedio(z^2) / 2): 1 si coincide, tiende a 0 si se aleja.
@@ -36,7 +37,10 @@ public class ArquetipoService {
 
     public static final String GRASA = "GRASA_PCT";
     public static final String MASA = "MASA_MUSCULAR_PCT";
-    public static final String ENVERGADURA = "ENVERGADURA_RATIO";
+    public static final String INDICE_ELASTICO = "INDICE_ELASTICO";
+    /** Nombres de las pruebas de salto en el catalogo (V9). */
+    public static final String PRUEBA_SJ = "Squat Jump (SJ)";
+    public static final String PRUEBA_CMJ = "Salto con contramovimiento (CMJ)";
     public static final String PRUEBA = "PRUEBA_";
 
     private static final DateTimeFormatter FECHA = DateTimeFormatter.ofPattern("dd/MM/yyyy");
@@ -59,7 +63,7 @@ public class ArquetipoService {
         List<Variable> vs = new ArrayList<>(List.of(
                 new Variable(GRASA, "% grasa", "%", true),
                 new Variable(MASA, "% masa muscular", "% del peso", true),
-                new Variable(ENVERGADURA, "Envergadura / talla", "razón", false)));
+                new Variable(INDICE_ELASTICO, "Índice elástico (CMJ ÷ SJ)", "razón", false)));
         pruebaRepo.findByActivaTrueOrderByCapacidadAscNombreAsc().forEach(p ->
                 vs.add(new Variable(PRUEBA + p.getId(), p.getNombre(), p.getUnidad(), false)));
         return vs;
@@ -103,6 +107,12 @@ public class ArquetipoService {
 
         return new AnalisisArquetipo(AnalisisArquetipo.Estado.OK, mensaje, c.afinidades(), c.definicion(),
                 evolucion(mediciones, resultados, refs), cohorte(atleta, rama, actuales, incluirSensibles));
+    }
+
+    /** Valores actuales del atleta que entran en la comparacion (clave de variable -> valor). */
+    @Transactional(readOnly = true)
+    public Map<String, Double> valoresActuales(Long atletaId) {
+        return valores(medicionesAsc(atletaId), resultadosAsc(atletaId), LocalDate.MAX);
     }
 
     // ── Perfiles de referencia (ENTRENADOR) ──────────────────────────────────
@@ -208,26 +218,28 @@ public class ArquetipoService {
     private Map<String, Double> valores(List<MedicionBiometrica> mediciones, List<ResultadoPrueba> resultados,
                                         LocalDate hasta) {
         Map<String, Double> v = new HashMap<>();
-        Double ultimaTalla = null;
         Double ultimoPeso = null;
         for (MedicionBiometrica m : mediciones) {
             if (m.getFecha().isAfter(hasta)) {
                 continue;
             }
-            if (m.getTallaCm() != null) ultimaTalla = m.getTallaCm();
             if (m.getPesoKg() != null) ultimoPeso = m.getPesoKg();
             if (m.getGrasaPct() != null) v.put(GRASA, m.getGrasaPct());
             if (m.getMasaMuscularKg() != null && ultimoPeso != null && ultimoPeso > 0) {
                 v.put(MASA, redondear(m.getMasaMuscularKg() / ultimoPeso * 100, 1));
             }
-            if (m.getEnvergaduraCm() != null && ultimaTalla != null && ultimaTalla > 0) {
-                v.put(ENVERGADURA, redondear(m.getEnvergaduraCm() / ultimaTalla, 3));
-            }
         }
+        Double sj = null;
+        Double cmj = null;
         for (ResultadoPrueba r : resultados) {
             if (!r.getFecha().isAfter(hasta)) {
                 v.put(PRUEBA + r.getPrueba().getId(), r.getValor());
+                if (PRUEBA_SJ.equals(r.getPrueba().getNombre())) sj = r.getValor();
+                if (PRUEBA_CMJ.equals(r.getPrueba().getNombre())) cmj = r.getValor();
             }
+        }
+        if (sj != null && cmj != null && sj > 0) {
+            v.put(INDICE_ELASTICO, redondear(cmj / sj, 2));
         }
         return v;
     }

@@ -28,10 +28,6 @@ public class MedicionForm {
     @DecimalMax(value = "200", message = "Entre 20 y 200 kg")
     private Double pesoKg;
 
-    @DecimalMin(value = "100", message = "Entre 100 y 250 cm")
-    @DecimalMax(value = "250", message = "Entre 100 y 250 cm")
-    private Double envergaduraCm;
-
     @DecimalMin(value = "5", message = "Entre 5 y 120 kg")
     @DecimalMax(value = "120", message = "Entre 5 y 120 kg")
     private Double masaMuscularKg;
@@ -45,7 +41,7 @@ public class MedicionForm {
 
     @AssertTrue(message = "Registra al menos un valor")
     public boolean isAlgunValor() {
-        return tallaCm != null || pesoKg != null || envergaduraCm != null
+        return tallaCm != null || pesoKg != null
                 || masaMuscularKg != null || grasaPct != null;
     }
 }

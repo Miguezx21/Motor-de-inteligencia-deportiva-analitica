@@ -16,7 +16,7 @@ import org.hibernate.type.SqlTypes;
 public class PruebaFisica {
 
     public enum Capacidad {
-        AEROBICA("Aeróbica"), ANAEROBICA("Anaeróbica");
+        AEROBICA("Aeróbica"), ANAEROBICA("Anaeróbica"), FUERZA("Fuerza");
         private final String etiqueta;
         Capacidad(String etiqueta) { this.etiqueta = etiqueta; }
         public String getEtiqueta() { return etiqueta; }

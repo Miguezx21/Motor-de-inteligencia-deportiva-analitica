@@ -19,8 +19,9 @@ import java.util.Objects;
 
 /**
  * Perfil del deportista y su historial de mediciones.
- *  - El DEPORTISTA llena su autorreporte (y su talla/peso) al activar la cuenta.
- *  - El ENTRENADOR registra mediciones con datos sensibles y decide si el atleta los ve.
+ *  - El DEPORTISTA llena su autorreporte (rama, metas, como esta) al activar la cuenta.
+ *  - Las MEDICIONES las registra solo el ENTRENADOR, que decide si el atleta ve los
+ *    datos sensibles (% grasa y masa muscular).
  *  - Nadie sobreescribe una medicion: cada cambio es una fila nueva con fecha.
  */
 @Service
@@ -111,11 +112,6 @@ public class PerfilAtletaService {
             f.setAniosPracticando(p.getAniosPracticando());
             f.setHorasSemanales(p.getHorasSemanales());
         });
-        ultimoAutorreporte(atletaId).ifPresent(m -> {
-            f.setTallaCm(m.getTallaCm());
-            f.setPesoKg(m.getPesoKg());
-            f.setEnvergaduraCm(m.getEnvergaduraCm());
-        });
         return f;
     }
 
@@ -139,28 +135,6 @@ public class PerfilAtletaService {
         p.setHorasSemanales(f.getHorasSemanales());
         p.setActualizadoEn(LocalDateTime.now());
         perfilRepo.save(p);
-
-        // Talla/peso/envergadura: solo se guarda una medicion nueva si cambiaron.
-        MedicionBiometrica ultima = ultimoAutorreporte(atletaId).orElse(null);
-        boolean cambio = ultima == null
-                || !Objects.equals(ultima.getTallaCm(), f.getTallaCm())
-                || !Objects.equals(ultima.getPesoKg(), f.getPesoKg())
-                || !Objects.equals(ultima.getEnvergaduraCm(), f.getEnvergaduraCm());
-        if (!cambio) {
-            return;
-        }
-        // Si ya reporto hoy, se corrige esa misma fila en vez de duplicarla.
-        MedicionBiometrica m = (ultima != null && LocalDate.now().equals(ultima.getFecha()))
-                ? ultima : new MedicionBiometrica();
-        m.setAtleta(a);
-        m.setFecha(LocalDate.now());
-        m.setOrigen(MedicionBiometrica.Origen.AUTOREPORTE);
-        m.setMetodo(MedicionBiometrica.Metodo.CINTA_BASCULA);
-        m.setTallaCm(f.getTallaCm());
-        m.setPesoKg(f.getPesoKg());
-        m.setEnvergaduraCm(f.getEnvergaduraCm());
-        m.setRegistradoPor(username);
-        medicionRepo.save(m);
     }
 
     // ── Seguimiento (ENTRENADOR) ─────────────────────────────────────────────
@@ -191,7 +165,6 @@ public class PerfilAtletaService {
         m.setMetodo(f.getMetodo());
         m.setTallaCm(f.getTallaCm());
         m.setPesoKg(f.getPesoKg());
-        m.setEnvergaduraCm(f.getEnvergaduraCm());
         m.setMasaMuscularKg(f.getMasaMuscularKg());
         m.setGrasaPct(f.getGrasaPct());
         m.setNotas(limpio(f.getNotas()));
@@ -214,12 +187,6 @@ public class PerfilAtletaService {
     private Atleta atleta(Long id) {
         return atletaRepo.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Atleta no encontrado."));
-    }
-
-    private java.util.Optional<MedicionBiometrica> ultimoAutorreporte(Long atletaId) {
-        return medicionRepo.findByAtletaIdOrderByFechaDescCreadoEnDesc(atletaId).stream()
-                .filter(m -> m.getOrigen() == MedicionBiometrica.Origen.AUTOREPORTE)
-                .findFirst();
     }
 
     private static String limpio(String s) {

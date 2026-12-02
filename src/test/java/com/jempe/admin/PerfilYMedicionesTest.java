@@ -70,7 +70,7 @@ class PerfilYMedicionesTest {
     }
 
     @Test
-    void guardarSuPerfilCreaElAutorreporteYUnaMedicion() throws Exception {
+    void guardarSuPerfilNoCreaMedicionesPorqueLasRegistraElEntrenador() throws Exception {
         Atleta a = nuevoAtleta(nuevoPadre());
         String usuario = cuenta(Rol.DEPORTISTA, a, null);
 
@@ -79,34 +79,21 @@ class PerfilYMedicionesTest {
 
         PerfilDeportista p = perfilRepo.findByAtletaId(a.getId()).orElseThrow();
         assertThat(p.getModalidadPreferida()).isEqualTo(PerfilDeportista.Modalidad.VELOCIDAD);
-        List<MedicionBiometrica> ms = medicionRepo.findByAtletaIdOrderByFechaDescCreadoEnDesc(a.getId());
-        assertThat(ms).hasSize(1);
-        assertThat(ms.get(0).getOrigen()).isEqualTo(MedicionBiometrica.Origen.AUTOREPORTE);
-        assertThat(ms.get(0).getPesoKg()).isEqualTo(52.5);
+        // Aunque el formulario enviara talla y peso, se ignoran: solo el entrenador mide.
+        assertThat(medicionRepo.findByAtletaIdOrderByFechaDescCreadoEnDesc(a.getId())).isEmpty();
     }
 
     @Test
-    void corregirElMismoDiaNoDuplicaLaMedicion() throws Exception {
+    void elFormularioDelAtletaYaNoPideMedidas() throws Exception {
         Atleta a = nuevoAtleta(nuevoPadre());
         String usuario = cuenta(Rol.DEPORTISTA, a, null);
 
-        enviarAutorreporte(usuario, "162", "52.5");
-        enviarAutorreporte(usuario, "162", "53.0");
-
-        List<MedicionBiometrica> ms = medicionRepo.findByAtletaIdOrderByFechaDescCreadoEnDesc(a.getId());
-        assertThat(ms).hasSize(1);
-        assertThat(ms.get(0).getPesoKg()).isEqualTo(53.0);
-    }
-
-    @Test
-    void unaTallaFueraDeRangoSeRechaza() throws Exception {
-        Atleta a = nuevoAtleta(nuevoPadre());
-        String usuario = cuenta(Rol.DEPORTISTA, a, null);
-
-        enviarAutorreporte(usuario, "1.62", "52.5")   // metros en vez de centimetros
+        mvc.perform(get("/mi-perfil").with(user(usuario).roles("DEPORTISTA")))
            .andExpect(status().isOk())
-           .andExpect(content().string(containsString("centímetros")));
-        assertThat(perfilRepo.findByAtletaId(a.getId())).isEmpty();
+           .andExpect(content().string(containsString("Rama")))
+           .andExpect(content().string(not(containsString("Talla (cm)"))))
+           .andExpect(content().string(not(containsString("Peso (kg)"))))
+           .andExpect(content().string(not(containsString("Envergadura"))));
     }
 
     // ── ENTRENADOR: mediciones y datos sensibles ─────────────────────────────

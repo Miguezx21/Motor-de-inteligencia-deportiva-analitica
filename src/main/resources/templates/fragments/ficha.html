@@ -47,7 +47,7 @@
       <table>
         <thead>
           <tr>
-            <th>Fecha</th><th>Talla (cm)</th><th>Peso (kg)</th><th>IMC</th><th>Envergadura (cm)</th>
+            <th>Fecha</th><th>Talla (cm)</th><th>Peso (kg)</th><th>IMC</th>
             <th th:if="${atleta.sensiblesVisibles()}">Masa muscular (kg)</th>
             <th th:if="${atleta.sensiblesVisibles()}">% grasa</th>
             <th>Origen</th>
@@ -59,7 +59,6 @@
             <td th:text="${m.tallaCm() ?: '—'}"></td>
             <td th:text="${m.pesoKg() ?: '—'}"></td>
             <td th:text="${m.imc() ?: '—'}"></td>
-            <td th:text="${m.envergaduraCm() ?: '—'}"></td>
             <td th:if="${atleta.sensiblesVisibles()}" th:text="${m.masaMuscularKg() ?: '—'}"></td>
             <td th:if="${atleta.sensiblesVisibles()}" th:text="${m.grasaPct() ?: '—'}"></td>
             <td><span th:text="${m.origen()}"></span>

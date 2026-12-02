@@ -62,11 +62,6 @@
           <span class="invalid-feedback" th:if="${#fields.hasErrors('pesoKg')}" th:errors="*{pesoKg}"></span>
         </div>
         <div class="form-group">
-          <label class="form-label">Envergadura (cm)</label>
-          <input class="form-control" th:classappend="${#fields.hasErrors('envergaduraCm')} ? 'is-invalid'" type="number" step="0.1" th:field="*{envergaduraCm}">
-          <span class="invalid-feedback" th:if="${#fields.hasErrors('envergaduraCm')}" th:errors="*{envergaduraCm}"></span>
-        </div>
-        <div class="form-group">
           <label class="form-label">Masa muscular (kg)</label>
           <input class="form-control" th:classappend="${#fields.hasErrors('masaMuscularKg')} ? 'is-invalid'" type="number" step="0.1" th:field="*{masaMuscularKg}">
           <span class="invalid-feedback" th:if="${#fields.hasErrors('masaMuscularKg')}" th:errors="*{masaMuscularKg}"></span>
@@ -93,9 +88,10 @@
       <div class="form-grid-2">
         <div class="form-group">
           <label class="form-label">Prueba</label>
-          <select class="form-control" th:classappend="${#fields.hasErrors('pruebaId')} ? 'is-invalid'" th:field="*{pruebaId}">
+          <select class="form-control" th:classappend="${#fields.hasErrors('pruebaId')} ? 'is-invalid'" th:field="*{pruebaId}" id="pruebaSelect">
             <option value="">— Elige —</option>
-            <option th:each="p : ${pruebas}" th:value="${p.id}" th:text="${p.nombre} + ' (' + ${p.unidad} + ')'"></option>
+            <option th:each="p : ${pruebas}" th:value="${p.id}" th:attr="data-unidad=${p.unidad}"
+                    th:text="${p.nombre} + ' (' + ${p.unidad} + ')'"></option>
           </select>
           <span class="invalid-feedback" th:if="${#fields.hasErrors('pruebaId')}" th:errors="*{pruebaId}"></span>
         </div>
@@ -106,8 +102,13 @@
         </div>
         <div class="form-group">
           <label class="form-label">Resultado</label>
-          <input class="form-control" th:classappend="${#fields.hasErrors('valor')} ? 'is-invalid'" type="number" step="0.01" th:field="*{valor}">
+          <input class="form-control" th:classappend="${#fields.hasErrors('valor')} ? 'is-invalid'" type="number" step="0.01" th:field="*{valor}" id="valorInput">
           <span class="invalid-feedback" th:if="${#fields.hasErrors('valor')}" th:errors="*{valor}"></span>
+        </div>
+        <div class="form-group" id="vueloGrupo" hidden>
+          <label class="form-label" for="vueloInput">Tiempo de vuelo (ms) — calcula la altura</label>
+          <input class="form-control" type="number" step="1" min="0" id="vueloInput" placeholder="Ej: 520 (lo da My Jump)">
+          <span class="form-hint">Altura = g · t² / 8. Se registran 3 intentos y se anota el mejor.</span>
         </div>
         <div class="form-group">
           <label class="form-label">Condiciones</label>
@@ -138,5 +139,27 @@
 </div>
 
 <th:block th:replace="~{fragments/ficha :: ficha}"></th:block>
+
+<script>
+// Saltos (SJ/CMJ): si la prueba se mide en cm, se puede escribir el tiempo de vuelo
+// y la altura se calcula sola: h = g * t^2 / 8 (t en segundos, h en metros).
+(function() {
+  var select = document.getElementById('pruebaSelect');
+  var grupo = document.getElementById('vueloGrupo');
+  var vuelo = document.getElementById('vueloInput');
+  var valor = document.getElementById('valorInput');
+  if (!select || !grupo || !vuelo || !valor) return;
+  function actualizar() {
+    var opcion = select.options[select.selectedIndex];
+    grupo.hidden = !(opcion && opcion.getAttribute('data-unidad') === 'cm');
+  }
+  select.addEventListener('change', actualizar);
+  vuelo.addEventListener('input', function() {
+    var t = parseFloat(vuelo.value) / 1000;
+    if (t > 0) valor.value = (9.81 * t * t / 8 * 100).toFixed(1);
+  });
+  actualizar();
+})();
+</script>
 </th:block>
 </html>

@@ -11,7 +11,8 @@
   <div class="card-body">
     <form th:action="@{/mi-perfil}" th:object="${form}" method="post">
 
-      <h3 style="margin:0 0 .75rem">Tus medidas</h3>
+      <h3 style="margin:0 0 .75rem">Tus datos</h3>
+      <p style="color:#666;font-size:.85rem;margin:-.4rem 0 .75rem">Tus medidas y pruebas las registra tu entrenador.</p>
       <div class="form-grid-2">
         <div class="form-group">
           <label class="form-label">Rama <span style="color:#dc3545">*</span></label>
@@ -20,24 +21,6 @@
             <option th:each="r : ${ramas}" th:value="${r}" th:text="${r.etiqueta}"></option>
           </select>
           <span class="invalid-feedback" th:if="${#fields.hasErrors('rama')}" th:errors="*{rama}"></span>
-        </div>
-        <div class="form-group">
-          <label class="form-label">Talla (cm) <span style="color:#dc3545">*</span></label>
-          <input class="form-control" th:classappend="${#fields.hasErrors('tallaCm')} ? 'is-invalid'"
-                 type="number" step="0.1" th:field="*{tallaCm}" placeholder="Ej: 162">
-          <span class="invalid-feedback" th:if="${#fields.hasErrors('tallaCm')}" th:errors="*{tallaCm}"></span>
-        </div>
-        <div class="form-group">
-          <label class="form-label">Peso (kg) <span style="color:#dc3545">*</span></label>
-          <input class="form-control" th:classappend="${#fields.hasErrors('pesoKg')} ? 'is-invalid'"
-                 type="number" step="0.1" th:field="*{pesoKg}" placeholder="Ej: 52.5">
-          <span class="invalid-feedback" th:if="${#fields.hasErrors('pesoKg')}" th:errors="*{pesoKg}"></span>
-        </div>
-        <div class="form-group">
-          <label class="form-label">Envergadura (cm)</label>
-          <input class="form-control" th:classappend="${#fields.hasErrors('envergaduraCm')} ? 'is-invalid'"
-                 type="number" step="0.1" th:field="*{envergaduraCm}" placeholder="Brazos abiertos, punta a punta">
-          <span class="invalid-feedback" th:if="${#fields.hasErrors('envergaduraCm')}" th:errors="*{envergaduraCm}"></span>
         </div>
       </div>
 
