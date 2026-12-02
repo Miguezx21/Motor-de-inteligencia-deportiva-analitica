@@ -1,6 +1,8 @@
 package com.jempe.admin.service;
 import com.jempe.admin.entity.Atleta;
 import com.jempe.admin.repository.AtletaRepository;
+import com.jempe.admin.repository.CategoriaRepository;
+import com.jempe.admin.repository.PadreTutorRepository;
 import com.jempe.admin.util.CedulaValidator;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -11,6 +13,8 @@ import java.util.Optional;
 public class AtletaService {
     private final AtletaRepository repo;
     private final CedulaValidator cedulaValidator;
+    private final CategoriaRepository categoriaRepo;
+    private final PadreTutorRepository padreRepo;
 
     public List<Atleta> findAll() { return repo.findAll(); }
     public Optional<Atleta> findById(Long id) { return repo.findById(id); }
@@ -21,6 +25,7 @@ public class AtletaService {
         cedulaValidator.validarOLanzar(atleta.getCedula());
         if (atleta.getId() == null && repo.existsByCedula(atleta.getCedula()))
             throw new IllegalArgumentException("Ya existe un atleta registrado con la cédula: " + atleta.getCedula());
+        resolverRelaciones(atleta);
         // La visibilidad de datos sensibles la decide el ENTRENADOR, no el formulario del ADMIN.
         if (atleta.getId() != null) {
             repo.findById(atleta.getId()).ifPresent(actual -> {
@@ -29,6 +34,26 @@ public class AtletaService {
             });
         }
         return repo.save(atleta);
+    }
+
+    /**
+     * El formulario envia solo los ids de categoria y padre. Si el select queda en
+     * "Sin asignar", Spring igual crea un PadreTutor vacio (id null) y Hibernate
+     * falla al guardar con un error 500. Aqui se cargan las entidades reales:
+     * la categoria es obligatoria y el padre es opcional (un atleta mayor de edad
+     * puede no tenerlo).
+     */
+    private void resolverRelaciones(Atleta atleta) {
+        Long categoriaId = atleta.getCategoria() != null ? atleta.getCategoria().getId() : null;
+        if (categoriaId == null) {
+            throw new IllegalArgumentException("Elige una categoría.");
+        }
+        atleta.setCategoria(categoriaRepo.findById(categoriaId)
+                .orElseThrow(() -> new IllegalArgumentException("La categoría elegida no existe.")));
+
+        Long padreId = atleta.getPadreTutor() != null ? atleta.getPadreTutor().getId() : null;
+        atleta.setPadreTutor(padreId == null ? null : padreRepo.findById(padreId)
+                .orElseThrow(() -> new IllegalArgumentException("El padre/tutor elegido no existe.")));
     }
 
     public void deleteById(Long id) { repo.deleteById(id); }
