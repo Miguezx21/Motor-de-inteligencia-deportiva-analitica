@@ -5,36 +5,41 @@
 <th:block th:fragment="title-text">Dashboard</th:block>
 <th:block th:fragment="main-content">
 <th:block sec:authorize="hasAnyRole('ADMIN','ENTRENADOR')">
+  <!-- Cada tarjeta abre su seccion -->
   <div class="stats-grid">
-    <div class="stat-card">
+    <a class="stat-card" th:href="@{/atletas}">
       <div class="stat-number" th:text="${totalAtletas}">0</div>
       <div class="stat-label">Atletas</div>
-    </div>
-    <div class="stat-card">
+    </a>
+    <a class="stat-card" th:href="@{/entrenadores}">
       <div class="stat-number" th:text="${totalEntrenadores}">0</div>
       <div class="stat-label">Entrenadores</div>
-    </div>
-    <div class="stat-card">
+    </a>
+    <a class="stat-card" th:href="@{/sesiones}">
       <div class="stat-number" th:text="${totalSesiones}">0</div>
       <div class="stat-label">Sesiones</div>
-    </div>
-    <div class="stat-card">
+    </a>
+    <a class="stat-card" th:href="@{/categorias}">
       <div class="stat-number" th:text="${totalCategorias}">0</div>
       <div class="stat-label">Categorías</div>
-    </div>
+    </a>
   </div>
   <div class="card">
-    <div class="card-header"><h2>⛸️ Bienvenido al Panel Administrativo JEMPE</h2></div>
+    <div class="card-header"><h2>⛸️ Bienvenido al Panel JEMPE</h2></div>
     <div class="card-body">
       <p>Sistema de Gestión del Club JEMPE — Patinaje de Velocidad · Quito, Ecuador</p>
-      <br>
-      <p>Usa el menú lateral para administrar:</p>
-      <ul style="margin:1rem 0 0 1.5rem;line-height:2">
-        <li><strong>Categorías y Disciplinas</strong> — Configura las modalidades del club</li>
-        <li><strong>Entrenadores</strong> — Registra al staff técnico</li>
-        <li><strong>Padres / Tutores</strong> — Gestiona el contacto familiar</li>
-        <li><strong>Atletas</strong> — Registro con validación de cédula ecuatoriana (Módulo 10)</li>
-        <li><strong>Sesiones</strong> — Planifica entrenamientos y asigna atletas</li>
+      <ul style="margin:1rem 0 0 1.5rem;line-height:2" sec:authorize="hasRole('ADMIN')">
+        <li><a th:href="@{/usuarios}"><strong>Usuarios</strong></a> — Invita a entrenadores, padres y atletas a crear su cuenta</li>
+        <li><a th:href="@{/entrenadores}"><strong>Entrenadores</strong></a> — Registra al staff técnico</li>
+        <li><a th:href="@{/padres}"><strong>Padres / Tutores</strong></a> — Gestiona el contacto familiar</li>
+        <li><a th:href="@{/atletas}"><strong>Atletas</strong></a> — Registro con validación de cédula ecuatoriana (Módulo 10)</li>
+        <li><a th:href="@{/categorias}"><strong>Categorías</strong></a> — Consulta los atletas de cada categoría</li>
+      </ul>
+      <ul style="margin:1rem 0 0 1.5rem;line-height:2" sec:authorize="hasRole('ENTRENADOR')">
+        <li><a th:href="@{/sesiones}"><strong>Sesiones</strong></a> — Planifica entrenamientos y asigna atletas</li>
+        <li><a th:href="@{/seguimiento}"><strong>Seguimiento</strong></a> — Mediciones, pruebas y evolución de cada atleta</li>
+        <li><a th:href="@{/pruebas}"><strong>Pruebas físicas</strong></a> — Catálogo de tests y protocolos</li>
+        <li><a th:href="@{/categorias}"><strong>Categorías</strong></a> — Consulta los atletas de cada categoría</li>
       </ul>
     </div>
   </div>

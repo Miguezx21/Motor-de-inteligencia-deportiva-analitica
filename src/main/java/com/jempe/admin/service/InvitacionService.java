@@ -181,7 +181,20 @@ public class InvitacionService {
             return Optional.empty();
         }
         return tokenRepo.findByTokenHashAndTipo(TokenUtil.hash(token), TokenAcceso.Tipo.INVITACION)
-                .filter(TokenAcceso::esValido);
+                .filter(TokenAcceso::esValido)
+                .filter(t -> !personaYaTieneCuenta(t));
+    }
+
+    /**
+     * Si el admin pulso "Invitar" dos veces, existen dos enlaces para la misma
+     * persona. Al activar uno, el otro debe dejar de servir: sin esta regla se
+     * podia crear una segunda cuenta para el mismo entrenador o padre.
+     */
+    private boolean personaYaTieneCuenta(TokenAcceso t) {
+        if (t.getAtleta() != null)     return usuarioRepo.existsByAtletaId(t.getAtleta().getId());
+        if (t.getPadreTutor() != null) return usuarioRepo.existsByPadreTutorId(t.getPadreTutor().getId());
+        if (t.getEntrenador() != null) return usuarioRepo.existsByEntrenadorId(t.getEntrenador().getId());
+        return false;
     }
 
     private String nombreDe(TokenAcceso t) {

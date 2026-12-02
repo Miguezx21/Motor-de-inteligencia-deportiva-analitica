@@ -59,12 +59,13 @@
         </div>
         <div class="form-group" style="grid-column:span 2">
           <label class="form-label">Padre / Tutor</label>
-          <select class="form-control" th:field="*{padreTutor.id}">
+          <select class="form-control" th:field="*{padreTutor.id}" id="padreSelect">
             <option value="">— Sin asignar —</option>
             <option th:each="p : ${padres}" th:value="${p.id}"
                     th:text="${p.nombre} + ' ' + ${p.apellido} + ' (' + ${p.cedula} + ')'"></option>
           </select>
-          <span class="form-hint">Si no aparece, <a th:href="@{/padres/nuevo}" target="_blank">regístralo aquí</a>.</span>
+          <span class="form-hint">Obligatorio si es menor de 18 años. Si no aparece,
+            <a th:href="@{/padres/nuevo}" target="_blank" rel="noopener">+ Registrar padre/tutor</a></span>
         </div>
       </div>
       <div style="display:flex;gap:1rem;margin-top:1.5rem">
@@ -95,6 +96,35 @@
           feedback.textContent = '✗ Cédula inválida';
         }
       }).catch(function() { feedback.style.display = 'none'; });
+  });
+})();
+
+// Al volver de registrar un padre en otra pestaña, se recarga la lista sin perder
+// lo escrito en el formulario. Si aparece un padre nuevo, queda seleccionado.
+(function() {
+  var select = document.getElementById('padreSelect');
+  if (!select) return;
+  function idsActuales() {
+    return Array.prototype.map.call(select.options, function(o) { return o.value; });
+  }
+  window.addEventListener('focus', function() {
+    var antes = idsActuales();
+    var elegido = select.value;
+    fetch('/api/padres')
+      .then(function(r) { return r.ok ? r.json() : null; })
+      .then(function(padres) {
+        if (!padres) return;
+        var nuevo = null;
+        select.length = 1; // deja solo "Sin asignar"
+        padres.forEach(function(p) {
+          var o = document.createElement('option');
+          o.value = String(p.id);
+          o.textContent = p.texto;
+          select.appendChild(o);
+          if (antes.indexOf(o.value) === -1) nuevo = o.value;
+        });
+        select.value = nuevo || elegido;
+      }).catch(function() { /* sin red: se queda la lista que habia */ });
   });
 })();
 </script>

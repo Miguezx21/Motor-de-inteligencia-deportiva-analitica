@@ -2,6 +2,8 @@ package com.jempe.admin.controller;
 
 import com.jempe.admin.service.InvitacionService;
 import com.jempe.admin.service.RecuperacionService;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -37,9 +39,17 @@ public class AccesoController {
                           @RequestParam String password,
                           @RequestParam String confirmacion,
                           @RequestParam(defaultValue = "false") boolean consentimiento,
+                          HttpServletRequest request,
                           Model model) {
         try {
             invitacionService.activar(token, username.trim(), password, confirmacion, consentimiento);
+            // Si en este navegador habia otra sesion abierta (por ejemplo la del admin),
+            // se cierra: la persona nueva debe entrar con SU usuario.
+            try {
+                request.logout();
+            } catch (ServletException ignorada) {
+                // no habia sesion
+            }
             return "redirect:/login?activada";
         } catch (IllegalArgumentException | IllegalStateException ex) {
             return invitacionService.consultar(token).map(datos -> {

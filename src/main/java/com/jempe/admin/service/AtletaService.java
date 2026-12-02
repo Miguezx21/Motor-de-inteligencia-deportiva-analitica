@@ -16,6 +16,10 @@ public class AtletaService {
     private final CategoriaRepository categoriaRepo;
     private final PadreTutorRepository padreRepo;
 
+    public static final String MENSAJE_MENOR_SIN_PADRE =
+            "Este atleta es menor de edad: asígnale un padre o tutor. Si aún no está registrado, "
+            + "usa «Registrar padre/tutor» y luego vuelve a esta pestaña.";
+
     public List<Atleta> findAll() { return repo.findAll(); }
     public Optional<Atleta> findById(Long id) { return repo.findById(id); }
     public List<Atleta> findAllActivos() { return repo.findAllActivos(); }
@@ -41,7 +45,8 @@ public class AtletaService {
      * "Sin asignar", Spring igual crea un PadreTutor vacio (id null) y Hibernate
      * falla al guardar con un error 500. Aqui se cargan las entidades reales:
      * la categoria es obligatoria y el padre es opcional (un atleta mayor de edad
-     * puede no tenerlo).
+     * puede no tenerlo). Un MENOR de edad si necesita padre/tutor: sin el no se
+     * podria dar el consentimiento de datos ni invitarlo a tener cuenta.
      */
     private void resolverRelaciones(Atleta atleta) {
         Long categoriaId = atleta.getCategoria() != null ? atleta.getCategoria().getId() : null;
@@ -54,6 +59,10 @@ public class AtletaService {
         Long padreId = atleta.getPadreTutor() != null ? atleta.getPadreTutor().getId() : null;
         atleta.setPadreTutor(padreId == null ? null : padreRepo.findById(padreId)
                 .orElseThrow(() -> new IllegalArgumentException("El padre/tutor elegido no existe.")));
+
+        if (atleta.getPadreTutor() == null && ReglasCuenta.esMenorDeEdad(atleta.getFechaNacimiento())) {
+            throw new IllegalArgumentException(MENSAJE_MENOR_SIN_PADRE);
+        }
     }
 
     public void deleteById(Long id) { repo.deleteById(id); }
