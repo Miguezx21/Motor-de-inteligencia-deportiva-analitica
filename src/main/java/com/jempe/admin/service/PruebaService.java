@@ -47,6 +47,10 @@ public class PruebaService {
         if (repetido) {
             throw new IllegalArgumentException("Ya existe una prueba con ese nombre.");
         }
+        // El formulario no envia el codigo: al editar se conserva el que ya tenia.
+        if (p.getId() != null) {
+            pruebaRepo.findById(p.getId()).ifPresent(actual -> p.setCodigo(actual.getCodigo()));
+        }
         return pruebaRepo.save(p);
     }
 

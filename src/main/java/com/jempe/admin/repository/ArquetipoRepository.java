@@ -7,5 +7,5 @@ import java.util.List;
 
 public interface ArquetipoRepository extends JpaRepository<Arquetipo, Long> {
 
-    List<Arquetipo> findAllByOrderByIdAsc();
+    List<Arquetipo> findAllByOrderByOrdenAsc();
 }

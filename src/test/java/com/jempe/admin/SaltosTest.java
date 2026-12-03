@@ -44,8 +44,8 @@ class SaltosTest {
     @Test
     void elCatalogoTraeLosDosSaltosComoPruebasDeFuerza() {
         assertThat(pruebaRepo.findAll())
-                .filteredOn(p -> p.getNombre().equals(ArquetipoService.PRUEBA_SJ)
-                        || p.getNombre().equals(ArquetipoService.PRUEBA_CMJ))
+                .filteredOn(p -> ArquetipoService.SJ.equals(p.getCodigo())
+                        || ArquetipoService.CMJ.equals(p.getCodigo()))
                 .hasSize(2)
                 .allSatisfy(p -> {
                     assertThat(p.getCapacidad()).isEqualTo(PruebaFisica.Capacidad.FUERZA);
@@ -65,8 +65,8 @@ class SaltosTest {
     @Test
     void elIndiceElasticoEsCmjEntreSj() {
         Atleta a = nuevoAtleta();
-        resultado(a, ArquetipoService.PRUEBA_SJ, 40.0);
-        resultado(a, ArquetipoService.PRUEBA_CMJ, 44.0);
+        resultado(a, ArquetipoService.SJ, 40.0);
+        resultado(a, ArquetipoService.CMJ, 44.0);
 
         Map<String, Double> v = arquetipoService.valoresActuales(a.getId());
         assertThat(v.get(ArquetipoService.INDICE_ELASTICO)).isEqualTo(1.1);
@@ -75,7 +75,7 @@ class SaltosTest {
     @Test
     void sinLosDosSaltosNoHayIndice() {
         Atleta a = nuevoAtleta();
-        resultado(a, ArquetipoService.PRUEBA_SJ, 40.0);
+        resultado(a, ArquetipoService.SJ, 40.0);
 
         assertThat(arquetipoService.valoresActuales(a.getId()))
                 .doesNotContainKey(ArquetipoService.INDICE_ELASTICO);
@@ -96,7 +96,7 @@ class SaltosTest {
     private void resultado(Atleta a, String prueba, double valor) {
         ResultadoForm f = new ResultadoForm();
         f.setPruebaId(pruebaRepo.findAll().stream()
-                .filter(p -> p.getNombre().equals(prueba)).findFirst().orElseThrow().getId());
+                .filter(p -> prueba.equals(p.getCodigo())).findFirst().orElseThrow().getId());
         f.setFecha(LocalDate.now());
         f.setValor(valor);
         pruebaService.registrarResultado(a.getId(), f, "entrenador-test");

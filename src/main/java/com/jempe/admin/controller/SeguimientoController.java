@@ -71,8 +71,8 @@ public class SeguimientoController {
     public String visibilidadArquetipo(@PathVariable Long id, @RequestParam boolean visible, RedirectAttributes ra) {
         perfilAtletaService.cambiarVisibilidadArquetipo(id, visible);
         ra.addFlashAttribute("exito", visible
-                ? "El atleta y su padre ahora ven su afinidad de arquetipo."
-                : "El atleta y su padre ya no ven su afinidad de arquetipo.");
+                ? "El atleta y su padre ahora ven su perfil de patinador."
+                : "El atleta y su padre ya no ven su perfil de patinador.");
         return "redirect:/seguimiento/atleta/" + id;
     }
 

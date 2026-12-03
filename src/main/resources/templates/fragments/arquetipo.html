@@ -2,41 +2,98 @@
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
 <body>
 <!--
-  Analisis de arquetipos. Espera en el modelo: atleta (FichaAtleta) con arquetipo != null.
+  Perfil de patinador y posicion en el grupo.
+  Espera en el modelo: atleta (FichaAtleta) con arquetipo != null.
 -->
 <th:block th:fragment="analisis" th:with="an=${atleta.arquetipo()}">
 <div class="card">
-  <div class="card-header"><h2>🧬 Afinidad de arquetipo</h2></div>
+  <div class="card-header"><h2>🧬 Perfil de patinador</h2></div>
   <div class="card-body">
 
     <div th:unless="${an.ok()}" class="alert alert-info" th:text="${an.mensaje()}"></div>
 
-    <th:block th:if="${an.ok()}">
-      <p><strong th:text="${an.mensaje()}"></strong>
-         <span style="color:#888" th:text="' · Definición del perfil: ' + ${an.definicion()} + '%'"></span></p>
+    <th:block th:if="${an.ok()}" th:with="p=${an.principal()}">
+      <!-- Perfil principal y su referente -->
+      <div style="display:flex;gap:1rem;align-items:center;flex-wrap:wrap;margin-bottom:.75rem">
+        <div style="font-size:2.2rem;font-weight:700;color:#e8a020" th:text="${p.porcentaje()} + '%'">38%</div>
+        <div style="min-width:0">
+          <div style="font-size:1.15rem">
+            <span th:text="${an.perfilDefinido()} ? 'Se parece al perfil' : 'Perfil aún en formación; el más cercano es'"></span>
+            <strong th:text="${p.nombre()}">Explosivo de salida</strong>
+          </div>
+          <div th:if="${p.referente()}" style="color:#555;font-size:.9rem">
+            Referente: <strong th:text="${p.referente()}"></strong>
+            <span th:text="'(' + ${p.referentePais()} + ')'"></span> —
+            <span th:text="${p.referenteLogro()}"></span>
+          </div>
+        </div>
+      </div>
+      <p style="color:#666;font-size:.85rem;margin:0 0 1rem" th:text="${p.descripcion()}"></p>
 
-      <div th:each="af : ${an.afinidades()}" style="margin:.6rem 0">
-        <div style="display:flex;justify-content:space-between;font-size:.9rem">
+      <!-- Los 3 mas cercanos -->
+      <h3 style="margin:1rem 0 .5rem">Perfiles más cercanos</h3>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:.75rem">
+        <div th:each="af : ${an.principales()}" style="border:1px solid #e2e8f0;border-radius:8px;padding:.75rem">
+          <div style="display:flex;justify-content:space-between;align-items:baseline">
+            <strong th:text="${af.nombre()}"></strong>
+            <span>
+              <strong th:text="${af.porcentaje()} + '%'"></strong>
+              <span th:if="${af.subio()}" style="color:#198754" th:text="'▲ ' + ${af.cambio()}"></span>
+              <span th:if="${af.bajo()}" style="color:#dc3545" th:text="'▼ ' + ${-af.cambio()}"></span>
+            </span>
+          </div>
+          <div th:if="${af.referente()}" style="color:#555;font-size:.85rem;margin-top:.25rem"
+               th:text="${af.referente()} + ' · ' + ${af.referentePais()}"></div>
+        </div>
+      </div>
+
+      <!-- Todos los perfiles -->
+      <h3 style="margin:1.25rem 0 .25rem">Afinidad con cada perfil</h3>
+      <p th:if="${an.fechaAnterior()}" style="color:#888;font-size:.8rem;margin:0 0 .5rem"
+         th:text="'▲ / ▼: cuánto se acercó o se alejó desde los datos del ' + ${an.fechaAnterior()} + '.'"></p>
+      <div th:each="af : ${an.afinidades()}" style="margin:.55rem 0">
+        <div style="display:flex;justify-content:space-between;font-size:.9rem;gap:.5rem">
           <span th:text="${af.nombre()}" th:title="${af.descripcion()}"></span>
-          <strong th:text="${af.porcentaje()} + '%'"></strong>
+          <span>
+            <span th:if="${af.subio()}" style="color:#198754" th:text="'▲ ' + ${af.cambio()}"></span>
+            <span th:if="${af.bajo()}" style="color:#dc3545" th:text="'▼ ' + ${-af.cambio()}"></span>
+            <strong th:text="${af.porcentaje()} + '%'"></strong>
+          </span>
         </div>
         <div style="background:#e9eef3;border-radius:6px;height:10px;overflow:hidden">
           <div th:style="'width:' + ${af.porcentaje()} + '%;height:100%;background:' + (${afStat.first} ? '#e8a020' : '#1a3a5c')"></div>
         </div>
       </div>
-      <p style="color:#888;font-size:.8rem;margin-top:.5rem">
-        Los porcentajes muestran a qué arquetipo se parece más su perfil actual; no son una etiqueta fija
-        y cambian con cada medición y prueba.
-      </p>
+
+      <!-- Numeros actuales frente al perfil principal -->
+      <h3 style="margin:1.25rem 0 .5rem">Números actuales</h3>
+      <div class="table-wrapper">
+        <table>
+          <thead><tr><th>Variable</th><th>Actual</th>
+            <th th:text="'Típico de ' + ${p.nombre()}">Típico</th><th>Para acercarse</th></tr></thead>
+          <tbody>
+            <tr th:each="n : ${an.numeros()}">
+              <td th:text="${n.variable()} + ' (' + ${n.unidad()} + ')'"></td>
+              <td><strong th:text="${n.valor() ?: '—'}"></strong></td>
+              <td th:text="${n.tipico() ?: '—'}"></td>
+              <td>
+                <span th:if="${n.valor() == null}" style="color:#888">Falta registrar</span>
+                <span th:if="${n.haciaArriba() == true}">↑ subir</span>
+                <span th:if="${n.haciaArriba() == false}">↓ bajar</span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
 
       <th:block th:if="${#lists.size(an.evolucion().fechas()) >= 2}">
-        <h3 style="margin:1.25rem 0 .5rem">Evolución</h3>
+        <h3 style="margin:1.25rem 0 .5rem">Evolución de los perfiles principales</h3>
         <div style="position:relative;max-width:100%;height:260px"><canvas id="graficoEvolucion"></canvas></div>
         <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
         <script th:inline="javascript">
           (function () {
             const evo = /*[[${an.evolucion()}]]*/ null;
-            const colores = ['#e8a020', '#1a3a5c', '#2e8b57', '#8b3a62'];
+            const colores = ['#e8a020', '#1a3a5c', '#2e8b57'];
             new Chart(document.getElementById('graficoEvolucion'), {
               type: 'line',
               data: {
@@ -51,9 +108,18 @@
           })();
         </script>
       </th:block>
-    </th:block>
 
-    <h3 style="margin:1.25rem 0 .5rem">Comparado con su grupo</h3>
+      <p style="color:#888;font-size:.8rem;margin-top:1rem">
+        Se compara con los perfiles de su misma rama y categoría de edad. Los valores de referencia salen de
+        estudios publicados con patinadores y son orientativos: cambian con cada medición y prueba, no son una etiqueta fija.
+      </p>
+    </th:block>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header"><h2>📊 Posición en el grupo</h2></div>
+  <div class="card-body">
     <p th:if="${#lists.isEmpty(an.cohorte())}" style="color:#888">
       Aún no hay suficientes atletas de su categoría y rama para comparar (mínimo 3, sin nombres).
     </p>

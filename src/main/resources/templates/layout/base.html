@@ -33,7 +33,6 @@
     <a th:href="@{/usuarios}" th:classappend="${currentUri != null and #strings.startsWith(currentUri,'/usuarios')} ? 'active'">Usuarios</a>
     </th:block>
     <a sec:authorize="hasRole('ENTRENADOR')" th:href="@{/pruebas}" th:classappend="${currentUri != null and #strings.startsWith(currentUri,'/pruebas')} ? 'active'">Pruebas físicas</a>
-    <a sec:authorize="hasRole('ENTRENADOR')" th:href="@{/arquetipos}" th:classappend="${currentUri != null and #strings.startsWith(currentUri,'/arquetipos')} ? 'active'">Arquetipos</a>
     <a sec:authorize="hasRole('ENTRENADOR')" th:href="@{/seguimiento}" th:classappend="${currentUri != null and #strings.startsWith(currentUri,'/seguimiento')} ? 'active'">Seguimiento</a>
     <a sec:authorize="hasRole('PADRE')" th:href="@{/mi-familia}" th:classappend="${currentUri != null and #strings.startsWith(currentUri,'/mi-familia')} ? 'active'">Mi familia</a>
     <a sec:authorize="hasRole('DEPORTISTA')" th:href="@{/mi-perfil}" th:classappend="${currentUri != null and #strings.startsWith(currentUri,'/mi-perfil')} ? 'active'">Mi perfil</a>

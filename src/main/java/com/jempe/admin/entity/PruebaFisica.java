@@ -25,6 +25,13 @@ public class PruebaFisica {
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    /**
+     * Codigo estable de las pruebas del catalogo (COOPER, T200, SJ, CMJ). Lo usa el
+     * motor de perfiles. Las pruebas que crea el entrenador no tienen codigo.
+     */
+    @Column(length = 20, unique = true)
+    private String codigo;
+
     @NotBlank(message = "El nombre es obligatorio")
     @Size(max = 100)
     @Column(nullable = false, unique = true, length = 100)
