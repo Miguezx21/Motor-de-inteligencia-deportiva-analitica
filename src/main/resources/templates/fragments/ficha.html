@@ -13,13 +13,24 @@
 </th:block>
 
 <div class="card">
-  <div class="card-header"><h2>🙋 Cómo está</h2></div>
+  <div class="card-header"><h2>🙋 Cómo amaneció hoy</h2></div>
   <div class="card-body">
+    <div th:if="${atleta.bienestarHoy() == null}" style="color:#888;margin-bottom:.75rem">Hoy todavía no registró su bienestar.</div>
+    <div th:if="${atleta.bienestarHoy() != null}" style="margin-bottom:1rem">
+      <p style="margin:0 0 .5rem">
+        <span th:style="'display:inline-block;width:.9rem;height:.9rem;border-radius:50%;vertical-align:middle;background:' + ${atleta.bienestarHoy().semaforo().color}"></span>
+        <strong th:text="${atleta.bienestarHoy().semaforo().etiqueta}" style="vertical-align:middle">Verde</strong>
+      </p>
+      <div class="form-grid-2">
+        <div><span class="form-label">Sueño</span><p style="letter-spacing:2px" th:text="${atleta.bienestarHoy().estrellas(atleta.bienestarHoy().sueno())}">★★★☆☆</p></div>
+        <div><span class="form-label">Energía</span><p style="letter-spacing:2px" th:text="${atleta.bienestarHoy().estrellas(atleta.bienestarHoy().energia())}">★★★☆☆</p></div>
+        <div><span class="form-label">Músculos sin dolor</span><p style="letter-spacing:2px" th:text="${atleta.bienestarHoy().estrellas(atleta.bienestarHoy().musculos())}">★★★☆☆</p></div>
+        <div><span class="form-label">Ánimo / calma</span><p style="letter-spacing:2px" th:text="${atleta.bienestarHoy().estrellas(atleta.bienestarHoy().animo())}">★★★☆☆</p></div>
+      </div>
+      <p th:if="${atleta.bienestarHoy().nota()}" style="margin:.5rem 0 0" th:text="'Nota: ' + ${atleta.bienestarHoy().nota()}"></p>
+    </div>
     <p th:if="${atleta.perfil() == null}" style="color:#888">Todavía no completó su perfil.</p>
     <div class="form-grid-2" th:if="${atleta.perfil() != null}">
-      <div><span class="form-label">Estado actual</span>
-        <p><strong th:text="${atleta.perfil().estado()}">Disponible</strong>
-          <span th:if="${atleta.perfil().estadoNota()}" th:text="' — ' + ${atleta.perfil().estadoNota()}"></span></p></div>
       <div><span class="form-label">Rama</span>
         <p th:text="${atleta.perfil().rama() ?: '—'}">Damas</p></div>
       <div><span class="form-label">Modalidad preferida</span>

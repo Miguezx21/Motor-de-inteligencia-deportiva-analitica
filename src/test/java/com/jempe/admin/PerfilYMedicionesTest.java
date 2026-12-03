@@ -193,7 +193,6 @@ class PerfilYMedicionesTest {
                 .param("tallaCm", talla)
                 .param("pesoKg", peso)
                 .param("rama", "DAMAS")
-                .param("estadoActual", "DISPONIBLE")
                 .param("modalidadPreferida", "VELOCIDAD")
                 .param("objetivoCorto", "Bajar mi tiempo en 300 m"));
     }

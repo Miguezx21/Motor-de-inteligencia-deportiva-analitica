@@ -78,7 +78,6 @@ public class MiEspacioController {
         model.addAttribute("primeraVez", primeraVez);
         model.addAttribute("ramas", PerfilDeportista.Rama.values());
         model.addAttribute("modalidades", PerfilDeportista.Modalidad.values());
-        model.addAttribute("estados", PerfilDeportista.Estado.values());
         return "mi/perfil-form";
     }
 

@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title-text}, ~{::main-content})}">
+<th:block th:fragment="title-text">¿Cómo amaneciste?</th:block>
+<!-- Grupo de 5 estrellas para un campo. DOM de 5 a 1 + row-reverse:
+     al marcar una, se pintan ella y las de menor valor (truco CSS con ~).
+     Se define FUERA de main-content para que no se dibuje suelto al render. -->
+<div th:fragment="estrellas(campo, valor)" class="estrellas">
+  <th:block th:each="i : ${#numbers.sequence(5,1,-1)}">
+    <input type="radio" th:id="${campo} + '-' + ${i}" th:name="${campo}" th:value="${i}"
+           th:checked="${valor != null and valor == i}" required>
+    <label th:for="${campo} + '-' + ${i}" th:title="${i} + ' de 5'">★</label>
+  </th:block>
+</div>
+
+<th:block th:fragment="main-content">
+
+<style>
+  .estrellas{display:inline-flex;flex-direction:row-reverse;justify-content:flex-end}
+  .estrellas input{position:absolute;width:1px;height:1px;opacity:0}
+  .estrellas label{font-size:2.1rem;line-height:1;color:#ddd;cursor:pointer;padding:0 .06em}
+  .estrellas label:hover,
+  .estrellas label:hover ~ label,
+  .estrellas input:checked ~ label{color:#f9a825}
+  .estrellas input:focus-visible + label{outline:2px solid #1565c0;border-radius:4px}
+  .pregunta{margin:1.25rem 0 .25rem;font-weight:600}
+  .pregunta small{display:block;font-weight:400;color:#666;font-size:.85rem;margin-top:.1rem}
+</style>
+
+<div class="card">
+  <div class="card-header">
+    <h2 th:text="${yaReporto} ? '🌅 Editar cómo amaneciste hoy' : '🌅 ¿Cómo amaneciste hoy?'">¿Cómo amaneciste?</h2>
+    <span th:if="${yaReporto}" style="font-size:.85rem;opacity:.9">Ya respondiste hoy · puedes corregirlo</span>
+  </div>
+  <div class="card-body">
+    <p style="color:#666;margin:0 0 .5rem">Marca de 1 a 5 estrellas. <strong>5 = lo mejor.</strong> Es rápido y lo repites cada día.</p>
+
+    <form th:action="@{/mi-bienestar}" th:object="${form}" method="post">
+
+      <div class="pregunta">Sueño <small>¿Qué tan descansado amaneciste?</small></div>
+      <div th:replace="~{::estrellas('sueno', ${form.sueno})}"></div>
+      <span class="invalid-feedback" style="display:block;color:#dc3545" th:if="${#fields.hasErrors('sueno')}" th:errors="*{sueno}"></span>
+
+      <div class="pregunta">Energía <small>¿Qué tan lleno de energía te sientes?</small></div>
+      <div th:replace="~{::estrellas('energia', ${form.energia})}"></div>
+      <span class="invalid-feedback" style="display:block;color:#dc3545" th:if="${#fields.hasErrors('energia')}" th:errors="*{energia}"></span>
+
+      <div class="pregunta">Músculos <small>¿Qué tan libre de dolor muscular estás?</small></div>
+      <div th:replace="~{::estrellas('musculos', ${form.musculos})}"></div>
+      <span class="invalid-feedback" style="display:block;color:#dc3545" th:if="${#fields.hasErrors('musculos')}" th:errors="*{musculos}"></span>
+
+      <div class="pregunta">Ánimo <small>¿Qué tan tranquilo / sin estrés te sientes?</small></div>
+      <div th:replace="~{::estrellas('animo', ${form.animo})}"></div>
+      <span class="invalid-feedback" style="display:block;color:#dc3545" th:if="${#fields.hasErrors('animo')}" th:errors="*{animo}"></span>
+
+      <div class="form-group" style="margin-top:1.25rem">
+        <label class="form-label">¿Algo que tu entrenador deba saber? (opcional)</label>
+        <input class="form-control" type="text" th:field="*{nota}" maxlength="300"
+               placeholder="Ej: dormí mal, molestia en el tobillo…">
+        <span class="invalid-feedback" th:if="${#fields.hasErrors('nota')}" th:errors="*{nota}"></span>
+      </div>
+
+      <div style="margin-top:1.5rem">
+        <button type="submit" class="btn btn-accent" th:text="${yaReporto} ? 'Guardar cambios' : 'Enviar'">Enviar</button>
+      </div>
+    </form>
+  </div>
+</div>
+</th:block>
+</html>

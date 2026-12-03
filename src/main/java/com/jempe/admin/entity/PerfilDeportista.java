@@ -24,13 +24,6 @@ public class PerfilDeportista {
         public String getEtiqueta() { return etiqueta; }
     }
 
-    public enum Estado {
-        DISPONIBLE("Disponible"), FATIGA("Con fatiga"), LESIONADO("Lesionado"), ENFERMO("Enfermo");
-        private final String etiqueta;
-        Estado(String etiqueta) { this.etiqueta = etiqueta; }
-        public String getEtiqueta() { return etiqueta; }
-    }
-
     /** Rama de competencia: para comparar solo entre atletas de la misma rama. */
     public enum Rama {
         DAMAS("Damas"), VARONES("Varones");
@@ -55,14 +48,6 @@ public class PerfilDeportista {
     @JdbcTypeCode(SqlTypes.VARCHAR)
     @Column(name = "modalidad_preferida", length = 20)
     private Modalidad modalidadPreferida;
-
-    @Enumerated(EnumType.STRING)
-    @JdbcTypeCode(SqlTypes.VARCHAR)
-    @Column(name = "estado_actual", length = 20)
-    private Estado estadoActual;
-
-    @Column(name = "estado_nota", length = 300)
-    private String estadoNota;
 
     @Column(name = "objetivo_corto", length = 300)
     private String objetivoCorto;

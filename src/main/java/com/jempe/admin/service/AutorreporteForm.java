@@ -15,12 +15,6 @@ public class AutorreporteForm {
     @NotNull(message = "Elige tu modalidad preferida")
     private PerfilDeportista.Modalidad modalidadPreferida;
 
-    @NotNull(message = "Indica cómo estás hoy")
-    private PerfilDeportista.Estado estadoActual;
-
-    @Size(max = 300, message = "Máximo 300 caracteres")
-    private String estadoNota;
-
     @Size(max = 300, message = "Máximo 300 caracteres")
     private String objetivoCorto;
 

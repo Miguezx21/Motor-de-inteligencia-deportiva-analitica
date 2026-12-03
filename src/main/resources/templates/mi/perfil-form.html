@@ -24,22 +24,6 @@
         </div>
       </div>
 
-      <h3 style="margin:1.25rem 0 .75rem">Cómo estás</h3>
-      <div class="form-grid-2">
-        <div class="form-group">
-          <label class="form-label">Estado actual <span style="color:#dc3545">*</span></label>
-          <select class="form-control" th:classappend="${#fields.hasErrors('estadoActual')} ? 'is-invalid'" th:field="*{estadoActual}">
-            <option value="">— Elige —</option>
-            <option th:each="e : ${estados}" th:value="${e}" th:text="${e.etiqueta}"></option>
-          </select>
-          <span class="invalid-feedback" th:if="${#fields.hasErrors('estadoActual')}" th:errors="*{estadoActual}"></span>
-        </div>
-        <div class="form-group">
-          <label class="form-label">Nota (opcional)</label>
-          <input class="form-control" type="text" th:field="*{estadoNota}" maxlength="300" placeholder="Ej: molestia en el tobillo">
-        </div>
-      </div>
-
       <h3 style="margin:1.25rem 0 .75rem">Tus metas</h3>
       <div class="form-grid-2">
         <div class="form-group">

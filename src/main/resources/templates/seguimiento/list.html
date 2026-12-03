@@ -9,14 +9,17 @@
     <p th:if="${#lists.isEmpty(filas)}" style="color:#888">No hay atletas activos.</p>
     <div class="table-wrapper" th:unless="${#lists.isEmpty(filas)}">
       <table>
-        <thead><tr><th>Atleta</th><th>Categoría</th><th>Estado</th><th>Última medición</th><th></th></tr></thead>
+        <thead><tr><th>Atleta</th><th>Categoría</th><th>Bienestar hoy</th><th>Última medición</th><th></th></tr></thead>
         <tbody>
           <tr th:each="f : ${filas}">
             <td th:text="${f.nombre()}"></td>
             <td th:text="${f.categoria()}"></td>
             <td>
-              <span th:if="${!f.perfilCompleto()}" style="color:#b26a00">Perfil pendiente</span>
-              <span th:if="${f.perfilCompleto()}" th:text="${f.estado()}"></span>
+              <span th:if="${f.semaforoHoy() == null}" style="color:#888">Sin reporte hoy</span>
+              <span th:if="${f.semaforoHoy() != null}">
+                <span th:style="'display:inline-block;width:.8rem;height:.8rem;border-radius:50%;vertical-align:middle;background:' + ${f.semaforoHoy().color}"></span>
+                <span style="vertical-align:middle" th:text="${f.semaforoHoy().etiqueta}"></span>
+              </span>
             </td>
             <td th:text="${f.ultimaMedicion() != null ? #temporals.format(f.ultimaMedicion(), 'dd/MM/yyyy') : '—'}"></td>
             <td><a th:href="@{/seguimiento/atleta/{id}(id=${f.atletaId()})}" class="btn btn-outline btn-sm">Ver</a></td>

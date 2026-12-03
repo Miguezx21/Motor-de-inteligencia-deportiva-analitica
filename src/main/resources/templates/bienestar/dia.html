@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title-text}, ~{::main-content})}">
+<th:block th:fragment="title-text">Bienestar del día</th:block>
+<th:block th:fragment="main-content">
+<div class="card">
+  <div class="card-header">
+    <h2>🚦 Bienestar del día</h2>
+    <span style="font-size:.85rem;opacity:.9"
+          th:text="${#temporals.format(resumen.fecha(), 'EEEE dd/MM/yyyy')}">hoy</span>
+  </div>
+  <div class="card-body">
+
+    <!-- Resumen rápido del club hoy -->
+    <div class="stats-grid" style="margin-bottom:1rem">
+      <div class="stat-card" style="cursor:default">
+        <div class="stat-number" style="color:#2e7d32" th:text="${resumen.verdes()}">0</div>
+        <div class="stat-label">Verde</div>
+      </div>
+      <div class="stat-card" style="cursor:default">
+        <div class="stat-number" style="color:#f9a825" th:text="${resumen.amarillos()}">0</div>
+        <div class="stat-label">Amarillo</div>
+      </div>
+      <div class="stat-card" style="cursor:default">
+        <div class="stat-number" style="color:#c62828" th:text="${resumen.rojos()}">0</div>
+        <div class="stat-label">Rojo</div>
+      </div>
+      <div class="stat-card" style="cursor:default">
+        <div class="stat-number" style="color:#888" th:text="${resumen.sinReporte()}">0</div>
+        <div class="stat-label">Sin reporte</div>
+      </div>
+    </div>
+
+    <p th:if="${#lists.isEmpty(resumen.filas())}" style="color:#888">No hay atletas activos.</p>
+    <div class="table-wrapper" th:unless="${#lists.isEmpty(resumen.filas())}">
+      <table>
+        <thead><tr>
+          <th></th><th>Atleta</th><th>Categoría</th>
+          <th>Sueño</th><th>Energía</th><th>Músculos</th><th>Ánimo</th><th>Nota</th>
+        </tr></thead>
+        <tbody>
+          <tr th:each="f : ${resumen.filas()}">
+            <td>
+              <span th:if="${f.hoy() != null}"
+                    th:style="'display:inline-block;width:.9rem;height:.9rem;border-radius:50%;background:' + ${f.hoy().semaforo().color}"
+                    th:title="${f.hoy().semaforo().etiqueta}"></span>
+              <span th:if="${f.hoy() == null}"
+                    style="display:inline-block;width:.9rem;height:.9rem;border-radius:50%;border:1px solid #ccc"
+                    title="Sin reporte"></span>
+            </td>
+            <td th:text="${f.nombre()}"></td>
+            <td th:text="${f.categoria()}"></td>
+            <td style="letter-spacing:1px" th:text="${f.hoy() != null ? f.hoy().estrellas(f.hoy().sueno()) : '—'}"></td>
+            <td style="letter-spacing:1px" th:text="${f.hoy() != null ? f.hoy().estrellas(f.hoy().energia()) : '—'}"></td>
+            <td style="letter-spacing:1px" th:text="${f.hoy() != null ? f.hoy().estrellas(f.hoy().musculos()) : '—'}"></td>
+            <td style="letter-spacing:1px" th:text="${f.hoy() != null ? f.hoy().estrellas(f.hoy().animo()) : '—'}"></td>
+            <td style="color:#555;font-size:.85rem" th:text="${f.hoy() != null ? f.hoy().nota() : ''}"></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p style="color:#888;font-size:.8rem;margin-top:.75rem">
+      Regla del semáforo: promedio de las 4 estrellas — verde ≥ 4, amarillo 3 a 3.9, rojo &lt; 3.
+      Una sola respuesta de 1 o 2 no deja pasar a verde.
+    </p>
+  </div>
+</div>
+</th:block>
+</html>

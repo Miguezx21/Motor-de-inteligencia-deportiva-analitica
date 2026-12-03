@@ -44,6 +44,19 @@
     </div>
   </div>
 </th:block>
+<div class="card" sec:authorize="hasRole('DEPORTISTA')">
+  <div class="card-header"><h2>🌅 ¿Cómo amaneciste hoy?</h2></div>
+  <div class="card-body">
+    <p th:if="${bienestarHoy == null}" style="margin:0 0 .75rem">Aún no registras tu bienestar de hoy. Te toma 20 segundos.</p>
+    <p th:if="${bienestarHoy != null}" style="margin:0 0 .75rem">
+      Hoy registraste:
+      <span th:style="'display:inline-block;width:.8rem;height:.8rem;border-radius:50%;vertical-align:middle;background:' + ${bienestarHoy.semaforo().color}"></span>
+      <strong style="vertical-align:middle" th:text="${bienestarHoy.semaforo().etiqueta}">Verde</strong>
+    </p>
+    <a th:href="@{/mi-bienestar}" class="btn btn-accent btn-sm"
+       th:text="${bienestarHoy == null} ? 'Registrar ahora' : 'Editar lo de hoy'">Registrar ahora</a>
+  </div>
+</div>
 <div class="card" sec:authorize="hasAnyRole('PADRE','DEPORTISTA')">
   <div class="card-header"><h2>⛸️ Bienvenido a JEMPE</h2></div>
   <div class="card-body">

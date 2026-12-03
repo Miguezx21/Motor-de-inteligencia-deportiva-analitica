@@ -100,10 +100,12 @@ public class SecurityConfig {
                 // Seguimiento (perfil, mediciones, datos sensibles): solo ENTRENADOR
                 .requestMatchers("/seguimiento", "/seguimiento/**").hasRole(ENTRENADOR)
                 .requestMatchers("/pruebas", "/pruebas/**").hasRole(ENTRENADOR)
+                .requestMatchers("/bienestar", "/bienestar/**").hasRole(ENTRENADOR)
 
                 // Espacio propio: cada uno solo ve lo suyo (verificado tambien en MiEspacioService)
                 .requestMatchers("/mi-familia", "/mi-familia/**").hasRole("PADRE")
                 .requestMatchers("/mi-perfil", "/mi-perfil/**").hasRole("DEPORTISTA")
+                .requestMatchers("/mi-bienestar", "/mi-bienestar/**").hasRole("DEPORTISTA")
 
                 // Todos los roles autenticados
                 .requestMatchers("/", "/dashboard").authenticated()

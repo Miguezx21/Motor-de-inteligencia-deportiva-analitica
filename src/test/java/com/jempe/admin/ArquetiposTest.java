@@ -257,7 +257,6 @@ class ArquetiposTest {
         p.setAtleta(a);
         p.setRama(rama);
         p.setModalidadPreferida(PerfilDeportista.Modalidad.AMBAS);
-        p.setEstadoActual(PerfilDeportista.Estado.DISPONIBLE);
         perfilRepo.save(p);
     }
 

@@ -14,7 +14,7 @@
           <tr th:each="h : ${hijos}">
             <td th:text="${h.nombreCompleto()}"></td>
             <td th:text="${h.categoria()}"></td>
-            <td th:text="${h.perfil() != null ? h.perfil().estado() : 'Perfil pendiente'}"></td>
+            <td th:text="${h.bienestarHoy() != null ? h.bienestarHoy().semaforo().etiqueta : 'Sin reporte hoy'}"></td>
             <td th:text="${h.ultimaMedicion() != null ? #temporals.format(h.ultimaMedicion().fecha(), 'dd/MM/yyyy') : '—'}"></td>
             <td><a th:href="@{/mi-familia/atleta/{id}(id=${h.id()})}" class="btn btn-outline btn-sm">Ver</a></td>
           </tr>

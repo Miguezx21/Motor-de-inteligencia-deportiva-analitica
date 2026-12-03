@@ -33,9 +33,10 @@ public class PerfilAtletaService {
     private final MedicionBiometricaRepository medicionRepo;
     private final PruebaService pruebaService;
     private final ArquetipoService arquetipoService;
+    private final BienestarService bienestarService;
 
     /** Fila del listado de Seguimiento (ENTRENADOR). */
-    public record FilaSeguimiento(Long atletaId, String nombre, String categoria, String estado,
+    public record FilaSeguimiento(Long atletaId, String nombre, String categoria, Semaforo semaforoHoy,
                                   LocalDate ultimaMedicion, boolean perfilCompleto) { }
 
     // ── Ficha (lectura) ──────────────────────────────────────────────────────
@@ -53,8 +54,7 @@ public class PerfilAtletaService {
         FichaAtleta.Perfil perfil = perfilRepo.findByAtletaId(a.getId()).map(p -> new FichaAtleta.Perfil(
                 p.getRama() != null ? p.getRama().getEtiqueta() : null,
                 p.getModalidadPreferida() != null ? p.getModalidadPreferida().getEtiqueta() : null,
-                p.getEstadoActual() != null ? p.getEstadoActual().getEtiqueta() : null,
-                p.getEstadoNota(), p.getObjetivoCorto(), p.getObjetivoLargo(), p.getCompetenciaObjetivo(),
+                p.getObjetivoCorto(), p.getObjetivoLargo(), p.getCompetenciaObjetivo(),
                 p.getAniosPracticando(), p.getHorasSemanales(), p.getActualizadoEn())).orElse(null);
 
         List<FichaAtleta.Medicion> mediciones = medicionRepo.findByAtletaIdOrderByFechaDescCreadoEnDesc(a.getId())
@@ -82,7 +82,8 @@ public class PerfilAtletaService {
                         .toList(),
                 pruebaService.resultados(a.getId()),
                 Boolean.TRUE.equals(a.getMostrarArquetipo()),
-                verArquetipo ? arquetipoService.analizar(a, visibles) : null);
+                verArquetipo ? arquetipoService.analizar(a, visibles) : null,
+                bienestarService.deHoy(a.getId()).orElse(null));
     }
 
     @Transactional(readOnly = true)
@@ -104,8 +105,6 @@ public class PerfilAtletaService {
         perfilRepo.findByAtletaId(atletaId).ifPresent(p -> {
             f.setRama(p.getRama());
             f.setModalidadPreferida(p.getModalidadPreferida());
-            f.setEstadoActual(p.getEstadoActual());
-            f.setEstadoNota(p.getEstadoNota());
             f.setObjetivoCorto(p.getObjetivoCorto());
             f.setObjetivoLargo(p.getObjetivoLargo());
             f.setCompetenciaObjetivo(p.getCompetenciaObjetivo());
@@ -126,8 +125,6 @@ public class PerfilAtletaService {
         });
         p.setRama(f.getRama());
         p.setModalidadPreferida(f.getModalidadPreferida());
-        p.setEstadoActual(f.getEstadoActual());
-        p.setEstadoNota(limpio(f.getEstadoNota()));
         p.setObjetivoCorto(limpio(f.getObjetivoCorto()));
         p.setObjetivoLargo(limpio(f.getObjetivoLargo()));
         p.setCompetenciaObjetivo(limpio(f.getCompetenciaObjetivo()));
@@ -149,7 +146,7 @@ public class PerfilAtletaService {
                     List<MedicionBiometrica> ms = medicionRepo.findByAtletaIdOrderByFechaDescCreadoEnDesc(a.getId());
                     return new FilaSeguimiento(a.getId(), a.getApellido() + " " + a.getNombre(),
                             a.getCategoria() != null ? a.getCategoria().getNombre() : "—",
-                            p != null && p.getEstadoActual() != null ? p.getEstadoActual().getEtiqueta() : null,
+                            bienestarService.deHoy(a.getId()).map(BienestarHoy::semaforo).orElse(null),
                             ms.isEmpty() ? null : ms.get(0).getFecha(),
                             p != null);
                 })

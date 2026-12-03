@@ -112,7 +112,7 @@ class PruebasFisicasTest {
         String usuario = cuentaDeportista(a);
         mvc.perform(post("/mi-perfil").with(csrf()).with(user(usuario).roles("DEPORTISTA"))
                 .param("rama", "VARONES").param("tallaCm", "170").param("pesoKg", "60")
-                .param("estadoActual", "DISPONIBLE").param("modalidadPreferida", "FONDO"));
+                .param("modalidadPreferida", "FONDO"));
 
         mvc.perform(get("/mi-perfil").with(user(usuario).roles("DEPORTISTA")))
            .andExpect(status().isOk())
