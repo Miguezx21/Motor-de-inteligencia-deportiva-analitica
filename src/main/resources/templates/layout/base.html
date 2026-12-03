@@ -12,7 +12,10 @@
 <aside class="sidebar">
   <div class="sidebar-brand">
     <img th:src="@{/img/logo.png}" alt="JEMPE" class="sidebar-logo" onerror="this.style.display='none'">
-    <p class="sidebar-subtitle">Panel Administrativo</p>
+    <p class="sidebar-subtitle" sec:authorize="hasRole('ADMIN')">Panel administrativo</p>
+    <p class="sidebar-subtitle" sec:authorize="hasRole('ENTRENADOR')">Panel del entrenador</p>
+    <p class="sidebar-subtitle" sec:authorize="hasRole('PADRE')">Espacio de familia</p>
+    <p class="sidebar-subtitle" sec:authorize="hasRole('DEPORTISTA')">Mi espacio</p>
   </div>
   <nav class="sidebar-nav">
     <div class="nav-section-title">Principal</div>

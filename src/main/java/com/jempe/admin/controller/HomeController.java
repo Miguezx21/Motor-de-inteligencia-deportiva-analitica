@@ -3,6 +3,7 @@ package com.jempe.admin.controller;
 import com.jempe.admin.repository.*;
 import com.jempe.admin.service.BienestarService;
 import com.jempe.admin.service.MiEspacioService;
+import com.jempe.admin.service.PerfilAtletaService;
 import org.springframework.security.core.Authentication;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
@@ -19,6 +20,7 @@ public class HomeController {
     private final CategoriaRepository categoriaRepo;
     private final MiEspacioService miEspacioService;
     private final BienestarService bienestarService;
+    private final PerfilAtletaService perfilAtletaService;
 
     @GetMapping("/")
     public String root() { return "redirect:/dashboard"; }
@@ -39,6 +41,11 @@ public class HomeController {
                 // Cuenta DEPORTISTA sin atleta vinculado (p. ej. un usuario de prueba):
                 // el dashboard no debe romperse, simplemente no muestra la tarjeta de hoy.
             }
+        }
+        boolean esEntrenador = auth != null && auth.getAuthorities().stream()
+                .anyMatch(a -> "ROLE_ENTRENADOR".equals(a.getAuthority()));
+        if (esEntrenador) {
+            model.addAttribute("seguimiento", perfilAtletaService.listaSeguimiento());
         }
         return "dashboard";
     }

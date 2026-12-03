@@ -4,46 +4,67 @@
       th:replace="~{layout/base :: layout(~{::title-text}, ~{::main-content})}">
 <th:block th:fragment="title-text">Dashboard</th:block>
 <th:block th:fragment="main-content">
-<th:block sec:authorize="hasAnyRole('ADMIN','ENTRENADOR')">
-  <!-- Cada tarjeta abre su seccion -->
-  <div class="stats-grid">
-    <a class="stat-card" th:href="@{/atletas}">
-      <div class="stat-number" th:text="${totalAtletas}">0</div>
-      <div class="stat-label">Atletas</div>
-    </a>
-    <a class="stat-card" th:href="@{/entrenadores}">
-      <div class="stat-number" th:text="${totalEntrenadores}">0</div>
-      <div class="stat-label">Entrenadores</div>
-    </a>
-    <a class="stat-card" th:href="@{/sesiones}">
-      <div class="stat-number" th:text="${totalSesiones}">0</div>
-      <div class="stat-label">Sesiones</div>
-    </a>
-    <a class="stat-card" th:href="@{/categorias}">
-      <div class="stat-number" th:text="${totalCategorias}">0</div>
-      <div class="stat-label">Categorías</div>
-    </a>
+
+<!-- Tarjetas de conteo: accesos rápidos (ADMIN y ENTRENADOR) -->
+<div class="stats-grid" sec:authorize="hasAnyRole('ADMIN','ENTRENADOR')">
+  <a class="stat-card" th:href="@{/atletas}">
+    <div class="stat-number" th:text="${totalAtletas}">0</div>
+    <div class="stat-label">Atletas</div>
+  </a>
+  <a class="stat-card" th:href="@{/entrenadores}">
+    <div class="stat-number" th:text="${totalEntrenadores}">0</div>
+    <div class="stat-label">Entrenadores</div>
+  </a>
+  <a class="stat-card" th:href="@{/sesiones}">
+    <div class="stat-number" th:text="${totalSesiones}">0</div>
+    <div class="stat-label">Sesiones</div>
+  </a>
+  <a class="stat-card" th:href="@{/categorias}">
+    <div class="stat-number" th:text="${totalCategorias}">0</div>
+    <div class="stat-label">Categorías</div>
+  </a>
+</div>
+
+<!-- ENTRENADOR: su trabajo diario, aquí mismo (no repite el menú) -->
+<div class="card" sec:authorize="hasRole('ENTRENADOR')">
+  <div class="card-header">
+    <h2>📈 Seguimiento de atletas</h2>
+    <a th:href="@{/bienestar}" class="btn btn-outline btn-sm" style="color:#fff;border-color:#fff">🚦 Bienestar del día</a>
   </div>
-  <div class="card">
-    <div class="card-header"><h2>⛸️ Bienvenido al Panel JEMPE</h2></div>
-    <div class="card-body">
-      <p>Sistema de Gestión del Club JEMPE — Patinaje de Velocidad · Quito, Ecuador</p>
-      <ul style="margin:1rem 0 0 1.5rem;line-height:2" sec:authorize="hasRole('ADMIN')">
-        <li><a th:href="@{/usuarios}"><strong>Usuarios</strong></a> — Invita a entrenadores, padres y atletas a crear su cuenta</li>
-        <li><a th:href="@{/entrenadores}"><strong>Entrenadores</strong></a> — Registra al staff técnico</li>
-        <li><a th:href="@{/padres}"><strong>Padres / Tutores</strong></a> — Gestiona el contacto familiar</li>
-        <li><a th:href="@{/atletas}"><strong>Atletas</strong></a> — Registro con validación de cédula ecuatoriana (Módulo 10)</li>
-        <li><a th:href="@{/categorias}"><strong>Categorías</strong></a> — Consulta los atletas de cada categoría</li>
-      </ul>
-      <ul style="margin:1rem 0 0 1.5rem;line-height:2" sec:authorize="hasRole('ENTRENADOR')">
-        <li><a th:href="@{/sesiones}"><strong>Sesiones</strong></a> — Planifica entrenamientos y asigna atletas</li>
-        <li><a th:href="@{/seguimiento}"><strong>Seguimiento</strong></a> — Mediciones, pruebas y evolución de cada atleta</li>
-        <li><a th:href="@{/pruebas}"><strong>Pruebas físicas</strong></a> — Catálogo de tests y protocolos</li>
-        <li><a th:href="@{/categorias}"><strong>Categorías</strong></a> — Consulta los atletas de cada categoría</li>
-      </ul>
+  <div class="card-body">
+    <p th:if="${#lists.isEmpty(seguimiento)}" style="color:#888">No hay atletas activos todavía.</p>
+    <div class="table-wrapper" th:unless="${#lists.isEmpty(seguimiento)}">
+      <table>
+        <thead><tr><th>Atleta</th><th>Categoría</th><th>Bienestar hoy</th><th>Última medición</th><th></th></tr></thead>
+        <tbody>
+          <tr th:each="f : ${seguimiento}">
+            <td th:text="${f.nombre()}"></td>
+            <td th:text="${f.categoria()}"></td>
+            <td>
+              <span th:if="${f.semaforoHoy() == null}" style="color:#888">Sin reporte hoy</span>
+              <span th:if="${f.semaforoHoy() != null}">
+                <span th:style="'display:inline-block;width:.8rem;height:.8rem;border-radius:50%;vertical-align:middle;background:' + ${f.semaforoHoy().color}"></span>
+                <span style="vertical-align:middle" th:text="${f.semaforoHoy().etiqueta}"></span>
+              </span>
+            </td>
+            <td th:text="${f.ultimaMedicion() != null ? #temporals.format(f.ultimaMedicion(), 'dd/MM/yyyy') : '—'}"></td>
+            <td><a th:href="@{/seguimiento/atleta/{id}(id=${f.atletaId()})}" class="btn btn-outline btn-sm">Ver</a></td>
+          </tr>
+        </tbody>
+      </table>
     </div>
   </div>
-</th:block>
+</div>
+
+<!-- ADMIN: bienvenida breve, sin duplicar las tarjetas de arriba -->
+<div class="card" sec:authorize="hasRole('ADMIN')">
+  <div class="card-header"><h2>⛸️ Panel JEMPE</h2></div>
+  <div class="card-body">
+    <p>Gestión del Club JEMPE — Patinaje de Velocidad · Quito, Ecuador. Usa las tarjetas de arriba o el menú lateral para gestionar usuarios, personas y categorías.</p>
+  </div>
+</div>
+
+<!-- DEPORTISTA: su bienestar de hoy -->
 <div class="card" sec:authorize="hasRole('DEPORTISTA')">
   <div class="card-header"><h2>🌅 ¿Cómo amaneciste hoy?</h2></div>
   <div class="card-body">
@@ -57,6 +78,8 @@
        th:text="${bienestarHoy == null} ? 'Registrar ahora' : 'Editar lo de hoy'">Registrar ahora</a>
   </div>
 </div>
+
+<!-- PADRE / DEPORTISTA: bienvenida -->
 <div class="card" sec:authorize="hasAnyRole('PADRE','DEPORTISTA')">
   <div class="card-header"><h2>⛸️ Bienvenido a JEMPE</h2></div>
   <div class="card-body">
@@ -64,5 +87,6 @@
     <p sec:authorize="hasRole('DEPORTISTA')">Revisa tus sesiones en <a th:href="@{/mi-perfil}">Mi perfil</a>.</p>
   </div>
 </div>
+
 </th:block>
 </html>
