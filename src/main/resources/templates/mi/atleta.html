@@ -4,6 +4,10 @@
       th:replace="~{layout/base :: layout(~{::title-text}, ~{::main-content})}">
 <th:block th:fragment="title-text" th:text="${atleta.nombreCompleto()}">Atleta</th:block>
 <th:block th:fragment="main-content">
+<div sec:authorize="hasRole('DEPORTISTA')" th:if="${recordarBienestar}" class="alert"
+     style="background:#fff8e1;border:1px solid #f9a825;color:#7a5900">
+  🌅 Tienes entrenamiento hoy. ¿Nos cuentas <a th:href="@{/mi-bienestar}">cómo amaneciste</a> antes de empezar?
+</div>
 <div class="card">
   <div class="card-header">
     <h2 th:text="'⛸️ ' + ${atleta.nombreCompleto()}">Atleta</h2>

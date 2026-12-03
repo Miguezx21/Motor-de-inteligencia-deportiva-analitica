@@ -7,6 +7,7 @@ import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.ToString;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 
 @Entity @Data
@@ -47,4 +48,9 @@ public class Sesion {
     )
     @ToString.Exclude @EqualsAndHashCode.Exclude // evita cargar la coleccion perezosa al imprimir
     private List<Atleta> atletas;
+
+    @OneToMany(mappedBy = "sesion", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OrderBy("orden ASC")
+    @ToString.Exclude @EqualsAndHashCode.Exclude
+    private List<BloqueSesion> bloques = new ArrayList<>();
 }

@@ -2,6 +2,8 @@ package com.jempe.admin.controller;
 
 import com.jempe.admin.entity.PerfilDeportista;
 import com.jempe.admin.service.AutorreporteForm;
+import com.jempe.admin.service.BienestarService;
+import com.jempe.admin.service.FichaAtleta;
 import com.jempe.admin.service.MiEspacioService;
 import com.jempe.admin.service.PerfilAtletaService;
 import jakarta.validation.Valid;
@@ -14,6 +16,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.security.Principal;
+import java.time.LocalDate;
 
 /**
  * Espacio propio de PADRE (/mi-familia) y DEPORTISTA (/mi-perfil).
@@ -25,6 +28,7 @@ public class MiEspacioController {
 
     private final MiEspacioService miEspacioService;
     private final PerfilAtletaService perfilAtletaService;
+    private final BienestarService bienestarService;
 
     // ── PADRE ────────────────────────────────────────────────────────────────
 
@@ -50,8 +54,18 @@ public class MiEspacioController {
         if (!perfilAtletaService.perfilCompleto(atletaId)) {
             return formulario(model, perfilAtletaService.formulario(atletaId), true);
         }
-        model.addAttribute("atleta", miEspacioService.perfilDe(principal.getName()));
+        FichaAtleta ficha = miEspacioService.perfilDe(principal.getName());
+        model.addAttribute("atleta", ficha);
+        model.addAttribute("recordarBienestar", tieneSesionHoy(ficha) && !bienestarService.yaReportoHoy(atletaId));
         return "mi/atleta";
+    }
+
+    /** True si el deportista tiene una sesion programada para hoy (compara en el servidor). */
+    private boolean tieneSesionHoy(FichaAtleta ficha) {
+        if (ficha.sesiones() == null) return false;
+        LocalDate hoy = LocalDate.now();
+        return ficha.sesiones().stream()
+                .anyMatch(s -> s.fechaInicio() != null && s.fechaInicio().toLocalDate().equals(hoy));
     }
 
     @GetMapping("/mi-perfil/editar")

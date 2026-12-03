@@ -38,6 +38,7 @@
     <a sec:authorize="hasRole('ENTRENADOR')" th:href="@{/pruebas}" th:classappend="${currentUri != null and #strings.startsWith(currentUri,'/pruebas')} ? 'active'">Pruebas físicas</a>
     <a sec:authorize="hasRole('ENTRENADOR')" th:href="@{/seguimiento}" th:classappend="${currentUri != null and #strings.startsWith(currentUri,'/seguimiento')} ? 'active'">Seguimiento</a>
     <a sec:authorize="hasRole('ENTRENADOR')" th:href="@{/bienestar}" th:classappend="${currentUri != null and #strings.startsWith(currentUri,'/bienestar')} ? 'active'">Bienestar del día</a>
+    <a sec:authorize="hasRole('ENTRENADOR')" th:href="@{/plantillas}" th:classappend="${currentUri != null and #strings.startsWith(currentUri,'/plantillas')} ? 'active'">Plantillas</a>
     <a sec:authorize="hasRole('PADRE')" th:href="@{/mi-familia}" th:classappend="${currentUri != null and #strings.startsWith(currentUri,'/mi-familia')} ? 'active'">Mi familia</a>
     <a sec:authorize="hasRole('DEPORTISTA')" th:href="@{/mi-perfil}" th:classappend="${currentUri != null and #strings.startsWith(currentUri,'/mi-perfil')} ? 'active'">Mi perfil</a>
     <a sec:authorize="hasRole('DEPORTISTA')" th:href="@{/mi-bienestar}" th:classappend="${currentUri != null and #strings.startsWith(currentUri,'/mi-bienestar')} ? 'active'">¿Cómo amaneciste?</a>

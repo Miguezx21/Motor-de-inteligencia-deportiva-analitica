@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{layout/base :: layout(~{::title-text}, ~{::main-content})}">
+<th:block th:fragment="title-text" th:text="${sesion.nombre}">Sesión</th:block>
+<th:block th:fragment="main-content">
+
+<div class="card">
+  <div class="card-header">
+    <h2 th:text="'📋 ' + ${sesion.nombre}">Sesión</h2>
+    <div style="display:flex;gap:.5rem">
+      <a th:href="@{/sesiones}" class="btn btn-outline btn-sm" style="color:#fff;border-color:#fff">← Sesiones</a>
+      <a th:href="@{/sesiones/editar/{id}(id=${sesion.id})}" class="btn btn-outline btn-sm" style="color:#fff;border-color:#fff">✏️ Editar datos</a>
+    </div>
+  </div>
+  <div class="card-body">
+    <div class="form-grid-2">
+      <div><span class="form-label">Inicio</span><p th:text="${sesion.fechaInicio}"></p></div>
+      <div><span class="form-label">Fin</span><p th:text="${sesion.fechaFin}"></p></div>
+      <div><span class="form-label">Ubicación</span><p th:text="${sesion.ubicacion ?: '—'}"></p></div>
+      <div><span class="form-label">Atletas</span><p th:text="${(sesion.atletas != null ? sesion.atletas.size() : 0)} + ' atleta(s)'"></p></div>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header"><h2>🧱 Bloques del entrenamiento</h2></div>
+  <div class="card-body">
+    <p th:if="${#lists.isEmpty(bloques)}" style="color:#888">Todavía no hay bloques. Agrega el primero abajo o copia una plantilla.</p>
+    <div class="table-wrapper" th:unless="${#lists.isEmpty(bloques)}">
+      <table>
+        <thead><tr><th>#</th><th>Tipo</th><th>Bloque</th><th>Carga</th><th>Esfuerzo</th><th>Mover</th><th></th></tr></thead>
+        <tbody>
+          <tr th:each="b,it : ${bloques}">
+            <td th:text="${it.count}">1</td>
+            <td th:text="${b.tipo.etiqueta}"></td>
+            <td><strong th:text="${b.nombre}"></strong>
+              <div th:if="${b.descripcion}" style="color:#666;font-size:.85rem" th:text="${b.descripcion}"></div></td>
+            <td>
+              <span th:if="${b.series != null}" th:text="${b.series} + '× '"></span>
+              <span th:if="${b.repeticiones != null}" th:text="${b.repeticiones} + ' reps '"></span>
+              <span th:if="${b.distanciaM != null}" th:text="${b.distanciaM} + ' m '"></span>
+              <span th:if="${b.duracionMin != null}" th:text="${b.duracionMin} + ' min'"></span>
+            </td>
+            <td th:text="${b.esfuerzoPct != null ? b.esfuerzoPct + '%' : '—'}">—</td>
+            <td style="white-space:nowrap">
+              <form th:action="@{/sesiones/{id}/bloques/{bid}/mover(id=${sesion.id},bid=${b.id})}" method="post" style="display:inline">
+                <input type="hidden" name="dir" value="-1"><button class="btn btn-outline btn-sm" type="submit" title="Subir">↑</button>
+              </form>
+              <form th:action="@{/sesiones/{id}/bloques/{bid}/mover(id=${sesion.id},bid=${b.id})}" method="post" style="display:inline">
+                <input type="hidden" name="dir" value="1"><button class="btn btn-outline btn-sm" type="submit" title="Bajar">↓</button>
+              </form>
+            </td>
+            <td>
+              <form th:action="@{/sesiones/{id}/bloques/{bid}/eliminar(id=${sesion.id},bid=${b.id})}" method="post" onsubmit="return confirm('¿Eliminar este bloque?')">
+                <button class="btn btn-danger btn-sm" type="submit">🗑️</button>
+              </form>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 style="margin:1.5rem 0 .5rem">Agregar bloque</h3>
+    <form th:action="@{/sesiones/{id}/bloques(id=${sesion.id})}" method="post">
+      <div class="form-grid-2">
+        <div class="form-group"><label class="form-label">Tipo</label>
+          <select class="form-control" name="tipo" required><option value="">— Elige —</option>
+            <option th:each="t : ${tipos}" th:value="${t}" th:text="${t.etiqueta}"></option></select></div>
+        <div class="form-group"><label class="form-label">Nombre del bloque</label><input class="form-control" type="text" name="nombre" maxlength="200" required placeholder="Ej: 4 series de 150 m"></div>
+        <div class="form-group"><label class="form-label">Series</label><input class="form-control" type="number" name="series" min="1" max="99" placeholder="Ej: 4"></div>
+        <div class="form-group"><label class="form-label">Repeticiones</label><input class="form-control" type="number" name="repeticiones" min="1" max="999"></div>
+        <div class="form-group"><label class="form-label">Distancia (m)</label><input class="form-control" type="number" name="distanciaM" min="1" placeholder="Ej: 150"></div>
+        <div class="form-group"><label class="form-label">Duración (min)</label><input class="form-control" type="number" name="duracionMin" min="1"></div>
+        <div class="form-group"><label class="form-label">% esfuerzo objetivo</label><input class="form-control" type="number" name="esfuerzoPct" min="0" max="100" placeholder="Ej: 85"></div>
+        <div class="form-group" style="grid-column:1 / -1"><label class="form-label">Descripción / notas</label><input class="form-control" type="text" name="descripcion" maxlength="1000" placeholder="Opcional"></div>
+      </div>
+      <button type="submit" class="btn btn-accent" style="margin-top:.75rem">Agregar bloque</button>
+    </form>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header"><h2>♻️ Plantillas</h2></div>
+  <div class="card-body">
+    <div class="form-grid-2">
+      <div>
+        <h3 style="margin:0 0 .5rem">Copiar bloques de una plantilla</h3>
+        <form th:action="@{/sesiones/{id}/copiar-plantilla(id=${sesion.id})}" method="post" style="display:flex;gap:.5rem;flex-wrap:wrap">
+          <select class="form-control" name="plantillaId" required style="max-width:280px">
+            <option value="">— Elige una plantilla —</option>
+            <option th:each="p : ${misPlantillas}" th:value="${p.id}" th:text="${p.nombre}"></option>
+          </select>
+          <button class="btn btn-outline" type="submit" th:disabled="${#lists.isEmpty(misPlantillas)}">Copiar</button>
+        </form>
+        <p th:if="${#lists.isEmpty(misPlantillas)}" style="color:#888;font-size:.85rem;margin-top:.4rem">Aún no tienes plantillas. Puedes crear una guardando esta sesión.</p>
+      </div>
+      <div>
+        <h3 style="margin:0 0 .5rem">Guardar esta sesión como plantilla</h3>
+        <form th:action="@{/sesiones/{id}/guardar-plantilla(id=${sesion.id})}" method="post" style="display:flex;gap:.5rem;flex-wrap:wrap">
+          <input class="form-control" type="text" name="nombre" maxlength="200" required placeholder="Nombre de la plantilla" style="max-width:280px">
+          <button class="btn btn-accent" type="submit" th:disabled="${#lists.isEmpty(bloques)}">Guardar plantilla</button>
+        </form>
+        <p th:if="${#lists.isEmpty(bloques)}" style="color:#888;font-size:.85rem;margin-top:.4rem">Agrega bloques primero.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+</th:block>
+</html>

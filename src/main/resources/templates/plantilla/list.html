@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title-text}, ~{::main-content})}">
+<th:block th:fragment="title-text">Plantillas</th:block>
+<th:block th:fragment="main-content">
+<div class="card">
+  <div class="card-header"><h2>♻️ Mis plantillas de sesión</h2></div>
+  <div class="card-body">
+    <p style="color:#666;margin:0 0 .75rem">Son privadas: solo tú las ves y las usas.</p>
+    <p th:if="${#lists.isEmpty(plantillas)}" style="color:#888">Todavía no tienes plantillas. Crea una abajo, o guarda una sesión como plantilla.</p>
+    <div class="table-wrapper" th:unless="${#lists.isEmpty(plantillas)}">
+      <table>
+        <thead><tr><th>Plantilla</th><th>Creada</th><th></th></tr></thead>
+        <tbody>
+          <tr th:each="p : ${plantillas}">
+            <td><strong th:text="${p.nombre}"></strong>
+              <div th:if="${p.descripcion}" style="color:#666;font-size:.85rem" th:text="${p.descripcion}"></div></td>
+            <td th:text="${#temporals.format(p.creadoEn, 'dd/MM/yyyy')}"></td>
+            <td style="display:flex;gap:.5rem">
+              <a th:href="@{/plantillas/{id}(id=${p.id})}" class="btn btn-outline btn-sm">Abrir</a>
+              <form th:action="@{/plantillas/{id}/eliminar(id=${p.id})}" method="post" onsubmit="return confirm('¿Eliminar la plantilla?')">
+                <button class="btn btn-danger btn-sm" type="submit">🗑️</button>
+              </form>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 style="margin:1.5rem 0 .5rem">Nueva plantilla</h3>
+    <form th:action="@{/plantillas}" method="post" style="display:flex;gap:.5rem;flex-wrap:wrap">
+      <input class="form-control" type="text" name="nombre" maxlength="200" required placeholder="Nombre" style="max-width:260px">
+      <input class="form-control" type="text" name="descripcion" maxlength="1000" placeholder="Descripción (opcional)" style="max-width:360px">
+      <button class="btn btn-accent" type="submit">Crear</button>
+    </form>
+  </div>
+</div>
+</th:block>
+</html>

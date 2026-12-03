@@ -1,8 +1,13 @@
 package com.jempe.admin.controller;
 
+import com.jempe.admin.entity.BloqueBase;
+import com.jempe.admin.entity.PlantillaSesion;
 import com.jempe.admin.entity.Sesion;
 import com.jempe.admin.repository.SesionRepository;
 import com.jempe.admin.service.AtletaService;
+import com.jempe.admin.service.BloqueForm;
+import com.jempe.admin.service.BloqueSesionService;
+import com.jempe.admin.service.PlantillaService;
 import com.jempe.admin.service.EntrenadorService;
 import com.jempe.admin.service.SesionService;
 import jakarta.validation.Valid;
@@ -13,6 +18,7 @@ import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import java.security.Principal;
 import java.util.List;
 
 @Controller @RequiredArgsConstructor
@@ -22,6 +28,8 @@ public class SesionController {
     private final EntrenadorService entrenadorService;
     private final AtletaService atletaService;
     private final SesionRepository sesionRepository;
+    private final BloqueSesionService bloqueSesionService;
+    private final PlantillaService plantillaService;
 
     private void populateForm(Model model) {
         model.addAttribute("entrenadores", entrenadorService.findAll());
@@ -61,6 +69,61 @@ public class SesionController {
         service.save(sesion, atletaIds);
         ra.addFlashAttribute("exito", "Sesión guardada correctamente.");
         return "redirect:/sesiones";
+    }
+
+    @GetMapping("/{id}")
+    public String detalle(@PathVariable Long id, Principal principal, Model model, RedirectAttributes ra) {
+        return sesionRepository.findByIdConAtletas(id).map(s -> {
+            model.addAttribute("sesion", s);
+            model.addAttribute("bloques", bloqueSesionService.bloquesDe(id));
+            model.addAttribute("tipos", BloqueBase.Tipo.values());
+            List<PlantillaSesion> mis;
+            try { mis = plantillaService.misPlantillas(principal.getName()); }
+            catch (RuntimeException ex) { mis = List.of(); }
+            model.addAttribute("misPlantillas", mis);
+            return "sesion/detalle";
+        }).orElseGet(() -> { ra.addFlashAttribute("error","Sesión no encontrada"); return "redirect:/sesiones"; });
+    }
+
+    @PostMapping("/{id}/bloques")
+    public String agregarBloque(@PathVariable Long id, @Valid @ModelAttribute BloqueForm form, BindingResult br,
+                                RedirectAttributes ra) {
+        if (br.hasErrors()) { ra.addFlashAttribute("error","Revisa los datos del bloque."); return "redirect:/sesiones/" + id; }
+        bloqueSesionService.agregar(id, form);
+        ra.addFlashAttribute("exito","Bloque agregado.");
+        return "redirect:/sesiones/" + id;
+    }
+
+    @PostMapping("/{id}/bloques/{bid}/eliminar")
+    public String eliminarBloque(@PathVariable Long id, @PathVariable Long bid, RedirectAttributes ra) {
+        bloqueSesionService.eliminar(id, bid);
+        ra.addFlashAttribute("exito","Bloque eliminado.");
+        return "redirect:/sesiones/" + id;
+    }
+
+    @PostMapping("/{id}/bloques/{bid}/mover")
+    public String moverBloque(@PathVariable Long id, @PathVariable Long bid, @RequestParam int dir) {
+        bloqueSesionService.mover(id, bid, dir);
+        return "redirect:/sesiones/" + id;
+    }
+
+    @PostMapping("/{id}/copiar-plantilla")
+    public String copiar(@PathVariable Long id, @RequestParam Long plantillaId, Principal principal, RedirectAttributes ra) {
+        try {
+            bloqueSesionService.copiarDesdePlantilla(id, plantillaId, principal.getName());
+            ra.addFlashAttribute("exito","Bloques copiados desde la plantilla.");
+        } catch (RuntimeException ex) {
+            ra.addFlashAttribute("error","No se pudo copiar la plantilla.");
+        }
+        return "redirect:/sesiones/" + id;
+    }
+
+    @PostMapping("/{id}/guardar-plantilla")
+    public String guardarPlantilla(@PathVariable Long id, @RequestParam String nombre, Principal principal, RedirectAttributes ra) {
+        if (nombre == null || nombre.isBlank()) { ra.addFlashAttribute("error","Ponle un nombre a la plantilla."); return "redirect:/sesiones/" + id; }
+        Long pid = bloqueSesionService.guardarComoPlantilla(id, nombre.trim(), principal.getName());
+        ra.addFlashAttribute("exito","Plantilla guardada.");
+        return "redirect:/plantillas/" + pid;
     }
 
     @PostMapping("/eliminar/{id}")

@@ -101,6 +101,7 @@ public class SecurityConfig {
                 .requestMatchers("/seguimiento", "/seguimiento/**").hasRole(ENTRENADOR)
                 .requestMatchers("/pruebas", "/pruebas/**").hasRole(ENTRENADOR)
                 .requestMatchers("/bienestar", "/bienestar/**").hasRole(ENTRENADOR)
+                .requestMatchers("/plantillas", "/plantillas/**").hasRole(ENTRENADOR)
 
                 // Espacio propio: cada uno solo ve lo suyo (verificado tambien en MiEspacioService)
                 .requestMatchers("/mi-familia", "/mi-familia/**").hasRole("PADRE")
