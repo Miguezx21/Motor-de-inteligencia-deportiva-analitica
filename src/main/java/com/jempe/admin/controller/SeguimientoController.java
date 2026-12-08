@@ -67,6 +67,14 @@ public class SeguimientoController {
         return "redirect:/seguimiento/atleta/" + id;
     }
 
+    @PostMapping("/atleta/{id}/mejor-vuelta")
+    public String mejorVuelta(@PathVariable Long id, @RequestParam(required = false) Double mejorVueltaSeg,
+                              RedirectAttributes ra) {
+        perfilAtletaService.guardarMejorVuelta(id, mejorVueltaSeg);
+        ra.addFlashAttribute("exito", "Mejor tiempo de vuelta actualizado.");
+        return "redirect:/seguimiento/atleta/" + id;
+    }
+
     @PostMapping("/atleta/{id}/arquetipo-visible")
     public String visibilidadArquetipo(@PathVariable Long id, @RequestParam boolean visible, RedirectAttributes ra) {
         perfilAtletaService.cambiarVisibilidadArquetipo(id, visible);

@@ -7,7 +7,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Bloques de una SESION: agregar, eliminar, reordenar, copiar desde una plantilla
@@ -102,6 +105,35 @@ public class BloqueSesionService {
             bloquePlantillaRepo.save(bp);
         }
         return p.getId();
+    }
+
+    /** Un atleta con su ritmo objetivo en un bloque: mejor vuelta y objetivo calculado. */
+    public record RitmoAtleta(String nombre, Double mejorVuelta, Double objetivo) { }
+
+    /**
+     * Ritmo objetivo por bloque de la sesion. Por cada bloque con % de esfuerzo,
+     * y por cada atleta asignado: objetivo = mejor_vuelta / (esfuerzo/100).
+     * Clave del mapa = id del bloque. Solo incluye bloques con atletas.
+     */
+    @Transactional(readOnly = true)
+    public Map<Long, List<RitmoAtleta>> ritmos(Long sesionId) {
+        Sesion s = sesionRepo.findByIdConAtletas(sesionId).orElse(null);
+        if (s == null) return Map.of();
+        List<Atleta> atletas = s.getAtletas() == null ? List.of() : s.getAtletas();
+        if (atletas.isEmpty()) return Map.of();
+        Map<Long, List<RitmoAtleta>> out = new LinkedHashMap<>();
+        for (BloqueSesion b : bloqueRepo.findBySesionIdOrderByOrdenAsc(sesionId)) {
+            if (b.getEsfuerzoPct() == null || b.getEsfuerzoPct() <= 0) continue;
+            double factor = b.getEsfuerzoPct() / 100.0;
+            List<RitmoAtleta> rit = new ArrayList<>();
+            for (Atleta a : atletas) {
+                Double mejor = a.getMejorVueltaSeg();
+                Double obj = mejor != null ? Math.round(mejor / factor * 10.0) / 10.0 : null;
+                rit.add(new RitmoAtleta(a.getNombre() + " " + a.getApellido(), mejor, obj));
+            }
+            out.put(b.getId(), rit);
+        }
+        return out;
     }
 
     private Entrenador entrenadorDe(String username) {

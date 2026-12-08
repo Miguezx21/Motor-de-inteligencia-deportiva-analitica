@@ -113,6 +113,8 @@ tr:hover td { background: #f8fafc; }
 .form-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
 @media (max-width: 700px) { .form-grid-2 { grid-template-columns: 1fr; } }
 .form-group { display: flex; flex-direction: column; gap: .3rem; margin-bottom: .5rem; }
+/* Un .form-group con atributo hidden SÍ se oculta (gana por especificidad). */
+.form-group[hidden] { display: none; }
 .form-label { font-size: .82rem; font-weight: 500; color: var(--text); }
 .form-control {
   padding: .5rem .7rem; border: 1px solid var(--border); border-radius: 6px;

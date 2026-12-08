@@ -27,6 +27,10 @@ public class Atleta {
     @Column(nullable = false, length = 100)
     private String apellido;
 
+    /** Mejor tiempo de vuelta del atleta en segundos (referencia para el ritmo objetivo, Fase 4D). */
+    @jakarta.persistence.Column(name = "mejor_vuelta_seg")
+    private Double mejorVueltaSeg;
+
     @NotNull(message = "La fecha de nacimiento es obligatoria")
     @Past(message = "La fecha de nacimiento debe ser en el pasado")
     @Column(name = "fecha_nacimiento", nullable = false)

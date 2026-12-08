@@ -81,6 +81,7 @@ public class SesionController {
             try { mis = plantillaService.misPlantillas(principal.getName()); }
             catch (RuntimeException ex) { mis = List.of(); }
             model.addAttribute("misPlantillas", mis);
+            model.addAttribute("ritmos", bloqueSesionService.ritmos(id));
             return "sesion/detalle";
         }).orElseGet(() -> { ra.addFlashAttribute("error","Sesión no encontrada"); return "redirect:/sesiones"; });
     }

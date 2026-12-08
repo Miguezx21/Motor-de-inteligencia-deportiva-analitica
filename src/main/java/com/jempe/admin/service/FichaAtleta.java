@@ -19,7 +19,8 @@ public record FichaAtleta(Long id, String nombreCompleto, String categoria, Stri
                           boolean sensiblesVisibles, boolean mostrarDatosSensibles,
                           List<Sesion> sesiones, List<Pendiente> pruebasPendientes,
                           List<Resultado> resultados, boolean mostrarArquetipo,
-                          AnalisisArquetipo arquetipo, BienestarHoy bienestarHoy) {
+                          AnalisisArquetipo arquetipo, BienestarHoy bienestarHoy,
+                          Double mejorVueltaSeg) {
 
     /** Quien mira la ficha: decide que datos sensibles y si se ve el arquetipo. */
     public enum Vista { ENTRENADOR, PADRE, DEPORTISTA }

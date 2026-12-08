@@ -83,7 +83,8 @@ public class PerfilAtletaService {
                 pruebaService.resultados(a.getId()),
                 Boolean.TRUE.equals(a.getMostrarArquetipo()),
                 verArquetipo ? arquetipoService.analizar(a, visibles) : null,
-                bienestarService.deHoy(a.getId()).orElse(null));
+                bienestarService.deHoy(a.getId()).orElse(null),
+                a.getMejorVueltaSeg());
     }
 
     @Transactional(readOnly = true)
@@ -180,6 +181,13 @@ public class PerfilAtletaService {
     }
 
     // ── Auxiliares ───────────────────────────────────────────────────────────
+
+    @Transactional
+    public void guardarMejorVuelta(Long atletaId, Double seg) {
+        Atleta a = atleta(atletaId);
+        a.setMejorVueltaSeg(seg != null && seg > 0 ? seg : null);
+        atletaRepo.save(a);
+    }
 
     private Atleta atleta(Long id) {
         return atletaRepo.findById(id)

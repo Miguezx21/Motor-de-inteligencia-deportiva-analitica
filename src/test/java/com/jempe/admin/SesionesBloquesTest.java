@@ -42,6 +42,8 @@ class SesionesBloquesTest {
     @Autowired private BloqueSesionService bloques;
     @Autowired private PlantillaService plantillas;
     @Autowired private PasswordEncoder passwordEncoder;
+    @Autowired private AtletaRepository atletaRepo;
+    @Autowired private CategoriaRepository categoriaRepo;
 
     // ── Bloques de la sesion ──────────────────────────────────────────────────
 
@@ -108,6 +110,22 @@ class SesionesBloquesTest {
         mvc.perform(get("/plantillas").with(user("adm").roles("ADMIN"))).andExpect(status().isForbidden());
     }
 
+    // ── Ritmo objetivo (4D) ──────────────────────────────────────────────────
+
+    @Test
+    void ritmoObjetivoSegunEsfuerzoYMejorVuelta() {
+        Entrenador e = nuevoEntrenador();
+        Atleta a = nuevoAtletaConVuelta(20.0);
+        Sesion s = nuevaSesion(e);
+        s.setAtletas(List.of(a));
+        sesionRepo.save(s);
+        bloques.agregar(s.getId(), bloqueEsfuerzo(BloqueBase.Tipo.PRINCIPAL, "4×150 m", 85));
+
+        List<BloqueSesionService.RitmoAtleta> filas = bloques.ritmos(s.getId()).values().iterator().next();
+        assertThat(filas).hasSize(1);
+        assertThat(filas.get(0).objetivo()).isEqualTo(23.5); // 20 / 0.85 = 23.52 -> 23.5
+    }
+
     // ── Helpers ────────────────────────────────────────────────────────────
 
     private long n() { return SEQ.incrementAndGet(); }
@@ -117,6 +135,24 @@ class SesionesBloquesTest {
         f.setTipo(tipo);
         f.setNombre(nombre);
         return f;
+    }
+
+    private BloqueForm bloqueEsfuerzo(BloqueBase.Tipo tipo, String nombre, int esfuerzo) {
+        BloqueForm f = bloque(tipo, nombre);
+        f.setEsfuerzoPct(esfuerzo);
+        return f;
+    }
+
+    private Atleta nuevoAtletaConVuelta(Double seg) {
+        Atleta a = new Atleta();
+        a.setCedula(String.format("%010d", 8_300_000_000L + n()));
+        a.setNombre("Atleta" + n());
+        a.setApellido("Prueba");
+        a.setFechaNacimiento(java.time.LocalDate.now().minusYears(14));
+        a.setActivo(true);
+        a.setCategoria(categoriaRepo.findAll().stream().findFirst().orElseThrow());
+        a.setMejorVueltaSeg(seg);
+        return atletaRepo.save(a);
     }
 
     private Entrenador nuevoEntrenador() {

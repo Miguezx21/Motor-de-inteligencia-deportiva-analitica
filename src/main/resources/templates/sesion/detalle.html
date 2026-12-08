@@ -80,6 +80,28 @@
   </div>
 </div>
 
+<div class="card" th:if="${ritmos != null and !#maps.isEmpty(ritmos)}">
+  <div class="card-header"><h2>🏁 Ritmo objetivo por vuelta</h2></div>
+  <div class="card-body">
+    <p style="color:#666;margin:0 0 .75rem">Según el % de esfuerzo del bloque y el mejor tiempo de vuelta de cada atleta. El tiempo real se medirá con los sensores.</p>
+    <th:block th:each="b : ${bloques}" th:if="${ritmos.containsKey(b.id)}">
+      <h3 style="margin:1rem 0 .4rem" th:text="${b.nombre} + ' · ' + ${b.esfuerzoPct} + '% esfuerzo'"></h3>
+      <div class="table-wrapper">
+        <table>
+          <thead><tr><th>Atleta</th><th>Mejor vuelta</th><th>Objetivo</th></tr></thead>
+          <tbody>
+            <tr th:each="r : ${ritmos.get(b.id)}">
+              <td th:text="${r.nombre()}"></td>
+              <td th:text="${r.mejorVuelta() != null ? r.mejorVuelta() + ' s' : '—'}"></td>
+              <td><strong th:text="${r.objetivo() != null ? r.objetivo() + ' s' : 'Falta su mejor vuelta'}"></strong></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </th:block>
+  </div>
+</div>
+
 <div class="card">
   <div class="card-header"><h2>♻️ Plantillas</h2></div>
   <div class="card-body">

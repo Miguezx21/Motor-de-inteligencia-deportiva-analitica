@@ -82,6 +82,20 @@
 </div>
 
 <div class="card">
+  <div class="card-header"><h2>🏁 Mejor tiempo de vuelta</h2></div>
+  <div class="card-body">
+    <p style="color:#666;margin:0 0 .5rem">Referencia para el ritmo objetivo por bloque. El tiempo real por vuelta llegará con los sensores.</p>
+    <form th:action="@{/seguimiento/atleta/{id}/mejor-vuelta(id=${atleta.id()})}" method="post" style="display:flex;gap:.5rem;flex-wrap:wrap;align-items:flex-end">
+      <div class="form-group" style="margin:0">
+        <label class="form-label">Mejor vuelta (s)</label>
+        <input class="form-control" type="number" step="0.01" min="1" name="mejorVueltaSeg" th:value="${atleta.mejorVueltaSeg()}" placeholder="Ej: 20.5" style="max-width:160px">
+      </div>
+      <button type="submit" class="btn btn-accent">Guardar</button>
+    </form>
+  </div>
+</div>
+
+<div class="card">
   <div class="card-header"><h2>⏱️ Registrar resultado de prueba</h2></div>
   <div class="card-body">
     <form th:action="@{/seguimiento/atleta/{id}/resultado(id=${atleta.id()})}" th:object="${resultado}" method="post">
@@ -166,7 +180,7 @@
   if (!select || !valor) return;
 
   var CFG = {
-    FUERZA:     { label: 'Altura del salto (cm)', hint: 'Escribe la altura, o el tiempo de vuelo abajo y te la calculo.', vuelo: true,  fc: false, vueltas: false },
+    FUERZA:     { label: 'Altura del salto (cm)', hint: '3 intentos, anota el MEJOR. Escribe la altura en cm, o el tiempo de vuelo (ms) abajo y te calculo la altura. Sin frecuencia cardíaca en saltos.', vuelo: true,  fc: false, vueltas: false },
     AEROBICA:   { label: 'Distancia (m)',         hint: 'Metros recorridos en el test. Puedes usar vueltas × largo de pista.', vuelo: false, fc: true, vueltas: true },
     ANAEROBICA: { label: 'Tiempo (s)',            hint: 'Tiempo en segundos — menos es mejor.', vuelo: false, fc: true, vueltas: false }
   };
