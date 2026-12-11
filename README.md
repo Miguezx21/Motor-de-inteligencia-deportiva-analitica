@@ -1,173 +1,108 @@
 # JEMPE Admin — Panel Administrativo
 
-> Sistema de gestión para el **Club JEMPE de Patinaje de Velocidad**, Quito, Ecuador.  
-> Asignatura: Desarrollo de Aplicaciones Web · UDLA · Semestre VI  
+> Sistema de gestión y seguimiento para el **Club JEMPE de Patinaje de Velocidad**, Quito, Ecuador.
+> Asignatura: Ingeniería Web · UDLA · Semestre VI
 > Autor: **Miguel Ángel Peña Rodríguez**
+
+**Despliegue:** https://jempe-admin.onrender.com/login
 
 ---
 
-# Enlace despligue: https://jempe-admin.onrender.com/login****
-# Enlace video
-
 ## 📋 Descripción
 
-Aplicación **Spring Boot MVC** que administra las entidades core del proyecto JEMPE:
-atletas, entrenadores, categorías, disciplinas, padres/tutores y sesiones de entrenamiento.
+Aplicación web **Spring Boot MVC** (server-side con Thymeleaf) que administra el núcleo del club
+JEMPE: usuarios por rol, deportistas, entrenadores, padres/tutores, perfiles y mediciones,
+sesiones de entrenamiento y un motor de clasificación de arquetipos deportivos.
+
+El acceso está segmentado por **cuatro roles** (ADMIN, ENTRENADOR, PADRE, DEPORTISTA), cada uno
+con su propia vista y permisos de mínimo privilegio.
 
 ### Funcionalidades principales
 
 | Módulo | Descripción |
 |---|---|
-| 🏷️ Categorías | CRUD de categorías por rango de edad |
-| 🎯 Disciplinas | CRUD vinculado a categoría (dropdown en formulario) |
-| 👨‍🏫 Entrenadores | CRUD con validación de **cédula ecuatoriana (Módulo 10)** en back-end |
-| 👪 Padres / Tutores | CRUD con validación de **cédula ecuatoriana (Módulo 10)** en back-end |
-| ⛸️ Atletas | CRUD con **dropdown en cascada** Categoría → Disciplina y validación de cédula |
-| 📋 Sesiones | CRUD con asignación de atletas mediante checkboxes (sin FK manual) |
+| 🔐 Usuarios y roles | Administrador inicial por variables de entorno; alta del resto por **invitación de un solo uso** (el usuario elige su propia contraseña). |
+| 👨‍🏫 Entrenadores / 👪 Padres | CRUD con validación de **cédula ecuatoriana (algoritmo Módulo 10)** en el back-end. |
+| ⛸️ Deportistas | CRUD con categoría, rama y asignación de entrenador; un atleta menor exige tutor. |
+| 📐 Perfil y mediciones | Ficha del deportista con historial de **mediciones biométricas** (talla, peso, masa muscular, % grasa, IMC calculado). |
+| 🎯 Motor de arquetipos | Clasifica al deportista en uno de **8 arquetipos** comparándolo (z-scores) con perfiles de referencia de patinadores de élite, por rama y categoría. |
+| 🏃 Seguimiento y pruebas físicas | Registro de resultados de pruebas (Cooper, 200 m lanzado, Squat Jump, CMJ) con formulario adaptado a cada prueba. |
+| 🩺 Bienestar diario | Autorreporte tipo **Hooper** (1–5 ⭐ en sueño, energía, músculos, ánimo) con **semáforo** de estado. |
+| 🗓️ Sesiones y plantillas | Sesiones por **bloques** (calentamiento, principal, vuelta a la calma) y **plantillas reutilizables** privadas del entrenador. |
+| ⏱️ Ritmo objetivo | Cálculo del tiempo objetivo por vuelta a partir de la mejor vuelta y el % de esfuerzo de cada bloque. |
 
-### Validaciones back-end (dato sensible)
+### Validación de back-end (dato sensible)
 
-`CedulaValidator` implementa el **algoritmo Módulo 10** oficial del Registro Civil Ecuatoriano:
-
-1. Exactamente 10 dígitos numéricos  
-2. Provincia válida (`01-24` o `30`)  
-3. Tercer dígito < 6 (persona natural)  
-4. Suma ponderada con coeficientes `[2,1,2,1,2,1,2,1,2]`; si resultado ≥ 10 restar 9  
-5. Dígito verificador = `10 - (suma % 10)`, con `suma % 10 == 0 → 0`
-
-Se invoca en `AtletaService`, `EntrenadorService` y `PadreTutorService` antes de cada persistencia.
-
-### Dropdowns en cascada (sin FK manual)
-
-- **Atleta → Nueva sesión:** el usuario elige **Categoría**, AJAX filtra las **Disciplinas** disponibles  
-  (`GET /api/disciplinas?categoriaId=X`)
-- **Dashboard sesiones:** `Entrenador → Sesiones → Atletas asignados` vía  
-  `GET /api/sesiones-por-entrenador` y `GET /api/atletas-por-sesion`
+`CedulaValidator` implementa el **algoritmo Módulo 10** del Registro Civil ecuatoriano
+(provincia válida, tercer dígito de persona natural y dígito verificador) y se invoca antes de
+persistir deportistas, entrenadores y padres/tutores.
 
 ---
 
-## 🛠️ Stack Tecnológico
+## 🛠️ Stack tecnológico
 
 | Capa | Tecnología |
 |---|---|
 | Lenguaje | Java 17 |
 | Framework | Spring Boot 3.2.5 |
-| Presentación | Spring MVC + Thymeleaf 3 |
+| Presentación | Spring MVC + Thymeleaf |
 | Persistencia | Spring Data JPA + Hibernate |
-| Seguridad | Spring Security 6 (in-memory) |
-| DB desarrollo | H2 In-Memory (`MODE=MSSQLServer`) |
-| DB producción | SQL Server / Azure SQL |
-| Build | Maven 3 |
-| Extras | Lombok, Jakarta Validation |
-
----
-
-## 🚀 Ejecución local
-
-### Requisitos
-
-- Java 17+
-- Maven 3.8+
-
-### Pasos
-
-```bash
-# 1. Clonar el repositorio
-git clone https://github.com/<tu-usuario>/jempe-admin.git
-cd jempe-admin
-
-# 2. Compilar
-mvn clean package -DskipTests
-
-# 3. Ejecutar
-mvn spring-boot:run
-```
-
-La aplicación arranca en **http://localhost:8080**
-
-### Credenciales de acceso (demo)
-
-| Usuario | Contraseña | Rol |
-|---|---|---|
-| `admin` | `jempe2024` | Administrador |
-| `alexis` | `jempe2024` | Entrenador |
-
-### Consola H2 (solo desarrollo)
-
-```
-URL: http://localhost:8080/h2-console
-JDBC URL: jdbc:h2:mem:jempedb
-Usuario: sa  |  Contraseña: (vacío)
-```
-
----
-
-## 📁 Estructura del proyecto
-
-```
-src/
-├── main/
-│   ├── java/com/jempe/admin/
-│   │   ├── config/
-│   │   │   ├── SecurityConfig.java       ← Spring Security in-memory
-│   │   │   └── DataInitializer.java      ← Seed de datos demo (perfil dev)
-│   │   ├── controller/
-│   │   │   ├── HomeController.java
-│   │   │   ├── LoginController.java
-│   │   │   ├── CategoriaController.java
-│   │   │   ├── DisciplinaController.java
-│   │   │   ├── EntrenadorController.java
-│   │   │   ├── PadreTutorController.java
-│   │   │   ├── AtletaController.java
-│   │   │   ├── SesionController.java
-│   │   │   └── ApiController.java        ← REST endpoints para AJAX
-│   │   ├── entity/                       ← Entidades JPA
-│   │   ├── repository/                   ← Spring Data JPA repositories
-│   │   ├── service/                      ← Lógica de negocio + validaciones
-│   │   └── util/
-│   │       └── CedulaValidator.java      ← Algoritmo Módulo 10
-│   └── resources/
-│       ├── application.properties
-│       ├── static/
-│       │   ├── css/styles.css
-│       │   └── js/cascading.js           ← AJAX para dropdowns en cascada
-│       └── templates/
-│           ├── login.html
-│           ├── dashboard.html
-│           ├── layout/base.html          ← Layout compartido (sidebar + topbar)
-│           ├── categoria/
-│           ├── disciplina/
-│           ├── entrenador/
-│           ├── padre/
-│           ├── atleta/
-│           └── sesion/
-```
+| Migraciones | Flyway (V1–V13) |
+| Seguridad | Spring Security 6 (usuarios y roles en base de datos, RBAC de mínimo privilegio) |
+| BD desarrollo / pruebas | H2 en memoria (`MODE=PostgreSQL`) |
+| BD producción | PostgreSQL (Neon) |
+| Build | Maven |
+| Despliegue | Docker en Render |
 
 ---
 
 ## 🔒 Seguridad
 
-- Autenticación con formulario propio (`/login`)
-- Dos usuarios in-memory con contraseñas **BCrypt**
-- Todas las rutas protegidas excepto `/login`, `/css/**`, `/js/**`
-- H2 Console habilitada solo en desarrollo (frame options relajadas)
+- Autenticación con **Spring Security**; contraseñas cifradas con **bcrypt**.
+- **RBAC** por rol (ADMIN / ENTRENADOR / PADRE / DEPORTISTA) con mínimo privilegio.
+- Altas de usuarios por **token de invitación de un solo uso** (vence a los 7 días); el admin
+  nunca maneja contraseñas ajenas.
+- Credenciales y secretos se inyectan por **variables de entorno**, nunca se versionan
+  (ver `.env.example`).
 
 ---
 
-## 🧪 Datos de demo
+## ▶️ Ejecución local
 
-Al arrancar en perfil `default` o `dev`, `DataInitializer` crea automáticamente:
+Requisitos: JDK 17 y Maven (incluido el wrapper `mvnw`).
 
-- 3 Categorías (Sub-10, Sub-16, Elite)  
-- 5 Disciplinas (300m Sprint, 500m, 1000m, 5000m Puntos, Maratón)  
-- 1 Entrenador (Alexis Pérez)  
-- 1 Padre/Tutor (Carlos Torres)  
-- 3 Atletas (Sofía Mendoza, Diego Ruiz, Valentina López)  
-- 1 Sesión planificada con 2 atletas asignados
+```bash
+# Perfil local con datos de demostración
+./mvnw spring-boot:run "-Dspring-boot.run.profiles=local,demo"
+```
+
+Define la variable `ADMIN_PASSWORD` (no tiene valor por defecto) para crear el administrador
+inicial. La app queda disponible en `http://localhost:8080/login`.
 
 ---
 
-## 📜 Licencia
+## ☁️ Despliegue
 
-Proyecto académico — UDLA · 2024  
-Uso educativo y de referencia.
+Contenedor **Docker** desplegado en **Render**, con base de datos **PostgreSQL en Neon**.
+La configuración de conexión, el administrador inicial y la URL base se definen por **variables
+de entorno** (`DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `DB_SSLMODE`,
+`ADMIN_USER`, `ADMIN_PASSWORD`, `APP_BASE_URL`). Flyway aplica las migraciones al arrancar.
+
+---
+
+## 🗂️ Arquitectura (MVC)
+
+```
+Controller  →  Service  →  Repository  →  Entity
+                  ↓
+             Vistas Thymeleaf
+```
+
+Capas: controladores (rutas y formularios), servicios (lógica de negocio: arquetipos, bienestar,
+sesiones, validación de cédula), repositorios (Spring Data JPA) y entidades (modelo de dominio).
+
+---
+
+## 👤 Autor
+
+**Miguel Ángel Peña Rodríguez** — UDLA, Ingeniería Web.
