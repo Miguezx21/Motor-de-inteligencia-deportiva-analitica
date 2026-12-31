@@ -1,0 +1,39 @@
+# jempe-vision — Configuración de cámaras y broker MQTT
+# Editar antes de cada sesión de campo
+
+mqtt:
+  broker: "localhost"
+  port: 1883
+  topic_crossing: "jempe/crossing"
+  client_id: "jempe-vision-01"
+
+# Modo de operación: "mock" para desarrollo sin cámara, "real" para Orbbec Astra Pro
+mode: "mock"
+
+cameras:
+  - id: "CAM-A"
+    description: "Línea de meta / inicio de vuelta"
+    # Coordenadas de la línea virtual en el frame (píxeles)
+    # Formato: [x_inicio, y_inicio, x_fin, y_fin]
+    virtual_line: [0, 240, 640, 240]
+    # Umbral de caída de profundidad para detectar cruce (mm)
+    depth_threshold_mm: 400
+    # Zona de profundidad válida (ignorar objetos fuera de rango)
+    depth_min_mm: 300
+    depth_max_mm: 2500
+
+  - id: "CAM-B"
+    description: "Punto medio del circuito"
+    virtual_line: [0, 240, 640, 240]
+    depth_threshold_mm: 400
+    depth_min_mm: 300
+    depth_max_mm: 2500
+
+# Configuración del mock (usado cuando mode: "mock")
+mock:
+  # Simula un cruce cada N frames
+  crossing_every_n_frames: 90
+  # FPS simulados
+  fps: 30
+  # ID de sesión de prueba
+  sesion_id: "MOCK-SESSION-001"

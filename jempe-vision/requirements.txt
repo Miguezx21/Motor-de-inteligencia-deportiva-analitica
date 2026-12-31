@@ -1,0 +1,24 @@
+# jempe-vision — dependencias Python
+# Instalar: pip install -r requirements.txt
+
+# Visión computacional
+opencv-python>=4.8.0
+
+# MQTT
+paho-mqtt>=1.6.1
+
+# Configuración
+PyYAML>=6.0
+
+# Arrays numéricos (incluido con opencv pero declarado explícitamente)
+numpy>=1.24.0
+
+# OpenNI2 wrapper para Orbbec Astra Pro (solo para modo "real")
+# Requiere instalar el SDK de OpenNI2 para Windows primero:
+# https://structure.io/openni
+# Luego instalar el wrapper Python:
+# pip install primesense
+# primesense   # <-- descomenta esta línea cuando tengas el SDK instalado
+
+# Tests
+pytest>=7.4.0

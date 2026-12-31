@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+vueltas*.json
+*.tmp
+secrets.h
+.env
