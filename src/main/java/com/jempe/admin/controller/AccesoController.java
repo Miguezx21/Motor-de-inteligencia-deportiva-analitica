@@ -24,6 +24,7 @@ public class AccesoController {
 
     // ── Invitacion ───────────────────────────────────────────────────────────
 
+    /** GET /invitacion/{token} → muestra la pantalla para activar la cuenta. */
     @GetMapping("/invitacion/{token}")
     public String verInvitacion(@PathVariable String token, Model model) {
         return invitacionService.consultar(token).map(datos -> {
@@ -33,6 +34,7 @@ public class AccesoController {
         }).orElse("acceso/enlace-invalido");
     }
 
+    /** POST /invitacion/{token} → crea la cuenta (y consentimiento si es padre). */
     @PostMapping("/invitacion/{token}")
     public String activar(@PathVariable String token,
                           @RequestParam String username,
@@ -64,11 +66,13 @@ public class AccesoController {
 
     // ── Recuperar contrasena ─────────────────────────────────────────────────
 
+    /** GET /recuperar → formulario para pedir recuperación. */
     @GetMapping("/recuperar")
     public String pedirEnlace() {
         return "acceso/recuperar";
     }
 
+    /** POST /recuperar → envía el enlace de recuperación. */
     @PostMapping("/recuperar")
     public String enviarEnlace(@RequestParam(defaultValue = "") String correo, Model model) {
         recuperacionService.solicitar(correo);
@@ -77,6 +81,7 @@ public class AccesoController {
         return "acceso/recuperar";
     }
 
+    /** GET /recuperar/{token} → formulario para la nueva contraseña. */
     @GetMapping("/recuperar/{token}")
     public String verNuevaPassword(@PathVariable String token, Model model) {
         if (!recuperacionService.enlaceValido(token)) {
@@ -86,6 +91,7 @@ public class AccesoController {
         return "acceso/nueva-password";
     }
 
+    /** POST /recuperar/{token} → guarda la nueva contraseña. */
     @PostMapping("/recuperar/{token}")
     public String guardarNuevaPassword(@PathVariable String token,
                                        @RequestParam String password,

@@ -8,6 +8,9 @@ import org.springframework.stereotype.Service;
 import java.util.List;
 import java.util.Optional;
 
+/**
+ * Lógica de negocio de las sesiones: las guarda junto con su entrenador y su lista de atletas.
+ */
 @Service @RequiredArgsConstructor
 public class SesionService {
     private final SesionRepository repo;

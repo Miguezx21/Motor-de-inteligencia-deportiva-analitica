@@ -8,6 +8,12 @@ import lombok.ToString;
 import java.time.LocalDate;
 import java.util.List;
 
+/**
+ * Deportista del club: la entidad central del sistema. Se relaciona con su
+ * categoría, su padre/tutor, sus sesiones, mediciones, resultados y su perfil.
+ * Los campos mostrarDatosSensibles y mostrarArquetipo controlan la privacidad
+ * de sus datos (los habilita el entrenador).
+ */
 @Entity @Data
 @Table(name = "atleta")
 public class Atleta {
@@ -64,4 +70,8 @@ public class Atleta {
     @ManyToMany(mappedBy = "atletas", fetch = FetchType.LAZY)
     @ToString.Exclude @EqualsAndHashCode.Exclude // evita cargar la coleccion perezosa al imprimir
     private List<Sesion> sesiones;
+
+    @Column(name = "club_procedencia", length = 255)
+    private String clubProcedencia; // Fase 4D: de que club viene el atleta, si es de otro club o es independiente. Esto permite filtrar los atletas por procedencia.
+
 }

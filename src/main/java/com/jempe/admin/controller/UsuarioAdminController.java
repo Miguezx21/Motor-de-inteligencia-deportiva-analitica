@@ -22,6 +22,7 @@ public class UsuarioAdminController {
     private final InvitacionService invitacionService;
     private final RecuperacionService recuperacionService;
 
+    /** GET /usuarios → cuentas y personas sin cuenta. */
     @GetMapping
     public String list(Model model) {
         model.addAttribute("usuarios", usuarioAdminService.listarUsuarios());
@@ -31,6 +32,7 @@ public class UsuarioAdminController {
         return "usuario/list";
     }
 
+    /** POST /usuarios/invitar → genera una invitación. */
     @PostMapping("/invitar")
     public String invitar(@RequestParam String tipo, @RequestParam Long id,
                           Principal principal, RedirectAttributes ra) {
@@ -48,6 +50,7 @@ public class UsuarioAdminController {
         return "redirect:/usuarios";
     }
 
+    /** POST /usuarios/{id}/estado → activa o desactiva una cuenta. */
     @PostMapping("/{id}/estado")
     public String cambiarEstado(@PathVariable Long id, @RequestParam boolean activo,
                                 Principal principal, RedirectAttributes ra) {
@@ -60,6 +63,7 @@ public class UsuarioAdminController {
         return "redirect:/usuarios";
     }
 
+    /** POST /usuarios/{id}/resetear → genera un enlace de nueva contraseña. */
     @PostMapping("/{id}/resetear")
     public String resetear(@PathVariable Long id, Principal principal, RedirectAttributes ra) {
         try {

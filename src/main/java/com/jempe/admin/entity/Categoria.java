@@ -7,6 +7,10 @@ import lombok.EqualsAndHashCode;
 import lombok.ToString;
 import java.util.List;
 
+/**
+ * Categoría de edad del club (catálogo fijo, migración V6). Agrupa a los atletas
+ * y permite comparar el rendimiento solo entre deportistas de edades equivalentes.
+ */
 @Entity @Data
 @Table(name = "categoria")
 public class Categoria {

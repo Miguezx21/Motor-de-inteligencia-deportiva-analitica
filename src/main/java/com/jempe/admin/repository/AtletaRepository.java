@@ -5,6 +5,13 @@ import org.springframework.data.jpa.repository.Query;
 import java.util.List;
 import java.util.Optional;
 
+/**
+ * Acceso a los atletas. Incluye consultas con fetch-join para traer categoría y
+ * padre en una sola consulta y evitar el problema N+1.
+ *
+ * Repositorio de Spring Data JPA: la implementación y el SQL los genera Spring
+ * automáticamente a partir del nombre de cada método.
+ */
 public interface AtletaRepository extends JpaRepository<Atleta, Long> {
     Optional<Atleta> findByCedula(String cedula);
     boolean existsByCedula(String cedula);

@@ -20,23 +20,27 @@ public class PruebaController {
 
     private final PruebaService pruebaService;
 
+    /** GET /pruebas → catálogo de pruebas físicas. */
     @GetMapping
     public String lista(Model model) {
         model.addAttribute("pruebas", pruebaService.catalogo());
         return "pruebas/list";
     }
 
+    /** GET /pruebas/nueva → formulario de nueva prueba. */
     @GetMapping("/nueva")
     public String nueva(Model model) {
         return form(model, new PruebaFisica());
     }
 
+    /** GET /pruebas/{id}/editar → formulario de edición. */
     @GetMapping("/{id}/editar")
     public String editar(@PathVariable Long id, Model model) {
         return form(model, pruebaService.buscar(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND)));
     }
 
+    /** POST /pruebas/guardar → crea/actualiza una prueba. */
     @PostMapping("/guardar")
     public String guardar(@Valid @ModelAttribute("prueba") PruebaFisica prueba, BindingResult br,
                           Model model, RedirectAttributes ra) {

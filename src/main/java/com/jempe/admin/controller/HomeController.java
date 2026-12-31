@@ -10,6 +10,9 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 
+/**
+ * Raíz y panel: '/' redirige al dashboard y '/dashboard' lo muestra según el rol.
+ */
 @Controller
 @RequiredArgsConstructor
 public class HomeController {
@@ -22,9 +25,11 @@ public class HomeController {
     private final BienestarService bienestarService;
     private final PerfilAtletaService perfilAtletaService;
 
+    /** GET / → redirige al dashboard. */
     @GetMapping("/")
     public String root() { return "redirect:/dashboard"; }
 
+    /** GET /dashboard → panel principal según el rol. */
     @GetMapping("/dashboard")
     public String dashboard(Authentication auth, Model model) {
         model.addAttribute("totalAtletas",     atletaRepo.count());

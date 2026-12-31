@@ -20,12 +20,14 @@ import org.springframework.web.server.ResponseStatusException;
 public class CategoriaController {
     private final CategoriaService service;
 
+    /** GET /categorias → listado de categorías. */
     @GetMapping
     public String list(Model model) {
         model.addAttribute("categorias", service.resumen());
         return "categoria/list";
     }
 
+    /** GET /categorias/{id} → atletas de la categoría. */
     @GetMapping("/{id}")
     public String atletas(@PathVariable Long id, Model model) {
         Categoria c = service.findById(id)

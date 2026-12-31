@@ -7,6 +7,10 @@ import lombok.EqualsAndHashCode;
 import lombok.ToString;
 import java.util.List;
 
+/**
+ * Entrenador del club: dirige las sesiones y registra las mediciones y pruebas
+ * físicas de los atletas. Su cuenta de acceso se crea por invitación.
+ */
 @Entity @Data
 @Table(name = "entrenador")
 public class Entrenador {

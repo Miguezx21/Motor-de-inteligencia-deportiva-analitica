@@ -43,12 +43,14 @@ public class BienestarService {
     // ── DEPORTISTA ───────────────────────────────────────────────────────────
 
     /** El bienestar de hoy de un atleta, si ya lo registro. */
+    /** El bienestar de hoy del atleta, si ya lo reportó. */
     @Transactional(readOnly = true)
     public Optional<BienestarHoy> deHoy(Long atletaId) {
         return repo.findByAtletaIdAndFecha(atletaId, LocalDate.now()).map(BienestarService::aHoy);
     }
 
     /** Formulario precargado con lo de hoy (para editarlo) o vacio si aun no reporta. */
+    /** Prepara el formulario con lo que el atleta ya puso hoy (para editar). */
     @Transactional(readOnly = true)
     public BienestarForm formularioDeHoy(Long atletaId) {
         BienestarForm f = new BienestarForm();
@@ -62,12 +64,14 @@ public class BienestarService {
         return f;
     }
 
+    /** Indica si el atleta ya envió su reporte de hoy. */
     @Transactional(readOnly = true)
     public boolean yaReportoHoy(Long atletaId) {
         return repo.findByAtletaIdAndFecha(atletaId, LocalDate.now()).isPresent();
     }
 
     /** Guarda el reporte de hoy: crea la fila o actualiza la del mismo dia. */
+    /** Guarda o actualiza el reporte de bienestar del día. */
     @Transactional
     public void guardar(Long atletaId, BienestarForm f) {
         LocalDate hoy = LocalDate.now();
@@ -90,6 +94,7 @@ public class BienestarService {
     // ── ENTRENADOR ───────────────────────────────────────────────────────────
 
     /** Semaforo del dia de todos los atletas activos (los que no reportaron van en null). */
+    /** Resumen para el entrenador: todos los atletas con su semáforo de hoy. */
     @Transactional(readOnly = true)
     public ResumenDia resumenDelDia() {
         LocalDate hoy = LocalDate.now();

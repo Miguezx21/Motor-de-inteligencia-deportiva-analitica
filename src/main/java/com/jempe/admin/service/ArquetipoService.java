@@ -25,8 +25,9 @@ import java.util.stream.Collectors;
  *  2. Se compara contra los perfiles de SU rama y SU categoria de edad: cuantas
  *     "tolerancias" se aleja de cada valor tipico:  z = (valor - tipico) / tolerancia.
  *  3. Parecido = exp(-promedio(z^2) / 2): 1 si coincide, tiende a 0 si se aleja.
- *  4. Afinidad % = parecido de ese perfil / suma de parecidos (suman 100).
- *  5. Definicion = parecido del perfil mas cercano (0-100).
+ *  4. Afinidad % INVERTIDA: lejania = 1 - parecido; % = lejania de ese perfil /
+ *     suma de lejanias (suman 100). Cuanto menos se parece, mas porcentaje.
+ *  5. Definicion = parecido del perfil mas cercano (0-100), sin invertir.
  *  6. Cambio = afinidad de hoy - afinidad del calculo anterior (acercarse / alejarse).
  */
 @Service
@@ -91,7 +92,7 @@ public class ArquetipoService {
 
     // ── Analisis de un atleta ────────────────────────────────────────────────
 
-    /**
+    /**|
      * @param incluirSensibles si false, los numeros sensibles (% grasa, masa muscular)
      *                         no se muestran; igual cuentan para la afinidad.
      */
@@ -122,7 +123,7 @@ public class ArquetipoService {
         TreeMap<LocalDate, Map<String, Double>> historial = new TreeMap<>();
         for (LocalDate f : fechas(mediciones, resultados)) {
             calcular(valores(mediciones, resultados, f), refs)
-                    .ifPresent(c -> historial.put(f, porCodigoRaw(c.parecidos())));
+                    .ifPresent(c -> historial.put(f, porCodigoRaw(c.lejanias())));
         }
         Optional<Calculo> hoy = calcular(actuales, refs);
         if (hoy.isEmpty()) {
@@ -130,7 +131,7 @@ public class ArquetipoService {
                     "Faltan datos: se necesitan al menos " + MIN_VARIABLES + " de estas mediciones o pruebas: "
                     + faltantes(actuales, refs) + ".");
         }
-        Map<String, Integer> pctHoy = porCodigo(hoy.get().parecidos());
+        Map<String, Integer> pctHoy = porCodigo(hoy.get().lejanias());
         Map.Entry<LocalDate, Map<String, Double>> anterior = historial.size() >= 2
                 ? historial.lowerEntry(historial.lastKey()) : null;
         Map<String, Integer> pctAntes = anterior == null ? null : porcentajes(anterior.getValue());
@@ -149,7 +150,7 @@ public class ArquetipoService {
         int definicion = hoy.get().definicion();
         AnalisisArquetipo.Afinidad principal = afinidades.get(0);
         String mensaje = definicion >= DEFINICION_MINIMA
-                ? "Perfil más cercano: " + principal.nombre() + "."
+                ? "Perfil más lejano: " + principal.nombre() + "."
                 : "Perfil aún no definido: todavía no se parece claramente a ninguno.";
 
         Arquetipo arqPrincipal = refs.keySet().stream()
@@ -169,55 +170,61 @@ public class ArquetipoService {
 
     // ── Calculo ──────────────────────────────────────────────────────────────
 
-    /** Parecido (0-1) con cada perfil, en el orden del catalogo. */
-    private record Calculo(Map<Arquetipo, Double> parecidos, int definicion) { }
+   
+    private record Calculo(Map<Arquetipo, Double> lejanias, int definicion) { }
 
     private Optional<Calculo> calcular(Map<String, Double> valores, Map<Arquetipo, List<PerfilReferencia>> refs) {
-        Map<Arquetipo, Double> parecido = new LinkedHashMap<>();
+        Map<Arquetipo, Double> lejania = new LinkedHashMap<>();
         refs.forEach((arq, lista) -> {
             double sumaZ2 = 0;
             int n = 0;
             for (PerfilReferencia r : lista) {
                 Double x = valores.get(r.getVariable());
                 if (x != null) {
-                    double z = (x - r.getValorTipico()) / r.getTolerancia();
+                    double tolerancia = r.getTolerancia();
+                    if (tolerancia <= 0) {
+                        continue;
+                    }
+                    double z = (x - r.getValorTipico()) / tolerancia;
                     sumaZ2 += z * z;
                     n++;
                 }
             }
             if (n >= MIN_VARIABLES) {
-                parecido.put(arq, Math.exp(-0.5 * sumaZ2 / n));
+                // Invertido
+                lejania.put(arq, 1 - Math.exp(-0.5 * sumaZ2 / n));
             }
         });
-        if (parecido.isEmpty()) {
+        if (lejania.isEmpty()) {
             return Optional.empty();
         }
-        double maximo = parecido.values().stream().mapToDouble(Double::doubleValue).max().orElse(0);
-        return Optional.of(new Calculo(parecido, (int) Math.round(maximo * 100)));
+        // 
+        double minimaLejania = lejania.values().stream().mapToDouble(Double::doubleValue).min().orElse(1);
+        return Optional.of(new Calculo(lejania, (int) Math.round((1 - minimaLejania) * 100)));
     }
 
-    private static Map<String, Double> porCodigoRaw(Map<Arquetipo, Double> parecidos) {
+    private static Map<String, Double> porCodigoRaw(Map<Arquetipo, Double> pesos) {
         Map<String, Double> m = new LinkedHashMap<>();
-        parecidos.forEach((a, v) -> m.put(a.getCodigo(), v));
+        pesos.forEach((a, v) -> m.put(a.getCodigo(), v));
         return m;
     }
 
-    private static Map<String, Integer> porCodigo(Map<Arquetipo, Double> parecidos) {
-        return porcentajes(porCodigoRaw(parecidos));
+    private static Map<String, Integer> porCodigo(Map<Arquetipo, Double> pesos) {
+        return porcentajes(porCodigoRaw(pesos));
     }
 
-    /** Convierte parecidos en porcentajes enteros que suman exactamente 100. */
-    static Map<String, Integer> porcentajes(Map<String, Double> parecidos) {
-        double total = parecidos.values().stream().mapToDouble(Double::doubleValue).sum();
+    /** Convierte pesos (lejanias) en porcentajes enteros que suman exactamente 100. */
+    static Map<String, Integer> porcentajes(Map<String, Double> pesos) {
+        double total = pesos.values().stream().mapToDouble(Double::doubleValue).sum();
         Map<String, Integer> pct = new LinkedHashMap<>();
         if (total <= 0) {
-            parecidos.keySet().forEach(k -> pct.put(k, 0));
+            pesos.keySet().forEach(k -> pct.put(k, 0));
             return pct;
         }
-        parecidos.forEach((k, v) -> pct.put(k, (int) Math.round(v / total * 100)));
+        pesos.forEach((k, v) -> pct.put(k, (int) Math.round(v / total * 100)));
         int suma = pct.values().stream().mapToInt(Integer::intValue).sum();
         if (suma != 100) {
-            String mayor = Collections.max(parecidos.entrySet(), Map.Entry.comparingByValue()).getKey();
+            String mayor = Collections.max(pesos.entrySet(), Map.Entry.comparingByValue()).getKey();
             pct.put(mayor, pct.get(mayor) + (100 - suma));
         }
         return pct;

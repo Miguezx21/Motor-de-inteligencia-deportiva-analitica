@@ -22,6 +22,7 @@
             <th>Nombre</th>
             <th>Categoría</th>
             <th>Especialidad</th>
+            <TH>Procedencia</TH>
             <th>Nacimiento</th>
             <th>Estado</th>
             <th>Acciones</th>
@@ -33,6 +34,7 @@
             <td th:text="${a.nombre} + ' ' + ${a.apellido}"></td>
             <td th:text="${a.categoria?.nombre}"></td>
             <td th:text="${a.especialidad != null and !a.especialidad.isEmpty()} ? ${a.especialidad} : '—'"></td>
+            <td th:text="${a.clubProcedencia != null and !a.clubProcedencia.isEmpty()} ? ${a.clubProcedencia} : '—'"></td>
             <td th:text="${a.fechaNacimiento}"></td>
             <td><span th:class="${a.activo} ? 'badge badge-success' : 'badge badge-danger'"
                       th:text="${a.activo} ? 'Activo' : 'Inactivo'"></span></td>
@@ -46,7 +48,7 @@
             </td>
           </tr>
           <tr th:if="${#lists.isEmpty(atletas)}">
-            <td colspan="7" style="text-align:center;color:#888;padding:2rem">Sin atletas registrados</td>
+            <td colspan="8" style="text-align:center;color:#888;padding:2rem">Sin atletas registrados</td>
           </tr>
         </tbody>
       </table>

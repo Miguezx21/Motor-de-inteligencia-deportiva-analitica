@@ -5,10 +5,16 @@ import com.jempe.admin.repository.CategoriaRepository;
 import com.jempe.admin.repository.PadreTutorRepository;
 import com.jempe.admin.util.CedulaValidator;
 import lombok.RequiredArgsConstructor;
+
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import java.util.List;
 import java.util.Optional;
 
+/**
+ * Lógica de negocio de los atletas: valida la cédula (Módulo 10), exige padre/tutor
+ * si el atleta es menor y protege los campos de privacidad al editar.
+ */
 @Service @RequiredArgsConstructor
 public class AtletaService {
     private final AtletaRepository repo;
@@ -65,5 +71,12 @@ public class AtletaService {
         }
     }
 
-    public void deleteById(Long id) { repo.deleteById(id); }
+    public void deleteById(Long id) { 
+        try {
+            repo.deleteById(id);
+        } catch (DataIntegrityViolationException e) {
+            throw new IllegalArgumentException("No se puede eliminar: el atleta tiene datos asociados (mediciones, cuenta, etc.)");
+        }   
+    }
 }
+

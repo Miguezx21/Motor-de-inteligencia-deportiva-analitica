@@ -30,6 +30,7 @@ public class BienestarController {
 
     // ── DEPORTISTA ───────────────────────────────────────────────────────────
 
+    /** GET /mi-bienestar → formulario del deportista para reportar su día. */
     @GetMapping("/mi-bienestar")
     public String form(Principal principal, Model model) {
         Long atletaId = miEspacioService.atletaIdDe(principal.getName());
@@ -40,6 +41,7 @@ public class BienestarController {
         return "mi/bienestar-form";
     }
 
+    /** POST /mi-bienestar → guarda el reporte del día. */
     @PostMapping("/mi-bienestar")
     public String guardar(@Valid @ModelAttribute("form") BienestarForm form, BindingResult br,
                           Principal principal, Model model, RedirectAttributes ra) {
@@ -55,6 +57,7 @@ public class BienestarController {
 
     // ── ENTRENADOR ───────────────────────────────────────────────────────────
 
+    /** GET /bienestar → semáforo del día para el entrenador. */
     @GetMapping("/bienestar")
     public String dia(Model model) {
         model.addAttribute("resumen", bienestarService.resumenDelDia());

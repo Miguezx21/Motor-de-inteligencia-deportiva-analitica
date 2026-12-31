@@ -10,9 +10,15 @@ import org.springframework.web.servlet.view.RedirectView;
 import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
+/**
+ * Configuración de Spring MVC. Registra un interceptor que añade a cada vista el
+ * atributo currentUri (la ruta actual) para resaltar la opción activa del menú;
+ * no lo hace en las redirecciones, para no filtrar el token en la URL.
+ */
 @Configuration
 public class WebConfig implements WebMvcConfigurer {
 
+    /** Registra el interceptor que expone currentUri a las vistas. */
     @Override
     public void addInterceptors(@NonNull InterceptorRegistry registry) {
         registry.addInterceptor(new HandlerInterceptor() {

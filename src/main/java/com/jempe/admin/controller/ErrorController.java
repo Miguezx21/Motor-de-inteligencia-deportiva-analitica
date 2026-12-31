@@ -9,11 +9,16 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.RequestMapping;
 
+/**
+ * Página de error única: registra en el log los errores 500 y muestra al
+ * usuario un mensaje genérico, sin filtrar el detalle técnico.
+ */
 @Controller
 public class ErrorController implements org.springframework.boot.web.servlet.error.ErrorController {
 
     private static final Logger log = LoggerFactory.getLogger(ErrorController.class);
 
+    /** Maneja cualquier error: registra los 500 en el log y muestra un mensaje genérico. */
     @RequestMapping("/error")
     public String handleError(HttpServletRequest request, Model model) {
         Object statusCode = request.getAttribute(RequestDispatcher.ERROR_STATUS_CODE);

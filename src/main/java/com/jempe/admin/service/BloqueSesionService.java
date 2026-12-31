@@ -26,11 +26,13 @@ public class BloqueSesionService {
     private final BloquePlantillaRepository bloquePlantillaRepo;
     private final UsuarioRepository usuarioRepo;
 
+    /** Bloques de una sesión, en orden. */
     @Transactional(readOnly = true)
     public List<BloqueSesion> bloquesDe(Long sesionId) {
         return bloqueRepo.findBySesionIdOrderByOrdenAsc(sesionId);
     }
 
+    /** Añade un bloque al final de la sesión. */
     @Transactional
     public void agregar(Long sesionId, BloqueForm f) {
         Sesion s = sesionRepo.findById(sesionId)
@@ -42,6 +44,7 @@ public class BloqueSesionService {
         bloqueRepo.save(b);
     }
 
+    /** Elimina un bloque y reordena los restantes. */
     @Transactional
     public void eliminar(Long sesionId, Long bloqueId) {
         BloqueSesion b = bloqueRepo.findById(bloqueId).orElse(null);
@@ -50,6 +53,7 @@ public class BloqueSesionService {
         resecuenciar(bloqueRepo.findBySesionIdOrderByOrdenAsc(sesionId));
     }
 
+    /** Sube o baja un bloque (cambia su orden). */
     @Transactional
     public void mover(Long sesionId, Long bloqueId, int dir) {
         List<BloqueSesion> l = bloqueRepo.findBySesionIdOrderByOrdenAsc(sesionId);
@@ -67,6 +71,7 @@ public class BloqueSesionService {
     }
 
     /** Copia los bloques de una plantilla del propio entrenador al final de la sesion. */
+    /** Copia los bloques de una plantilla del entrenador a la sesión. */
     @Transactional
     public void copiarDesdePlantilla(Long sesionId, Long plantillaId, String username) {
         Entrenador e = entrenadorDe(username);
@@ -87,6 +92,7 @@ public class BloqueSesionService {
     }
 
     /** Guarda los bloques de la sesion como una plantilla privada del entrenador. */
+    /** Guarda los bloques actuales de la sesión como una plantilla reutilizable. */
     @Transactional
     public Long guardarComoPlantilla(Long sesionId, String nombre, String username) {
         Entrenador e = entrenadorDe(username);
@@ -115,6 +121,7 @@ public class BloqueSesionService {
      * y por cada atleta asignado: objetivo = mejor_vuelta / (esfuerzo/100).
      * Clave del mapa = id del bloque. Solo incluye bloques con atletas.
      */
+    /** Calcula el ritmo objetivo de cada atleta en cada bloque (según su mejor vuelta y el esfuerzo %). */
     @Transactional(readOnly = true)
     public Map<Long, List<RitmoAtleta>> ritmos(Long sesionId) {
         Sesion s = sesionRepo.findByIdConAtletas(sesionId).orElse(null);

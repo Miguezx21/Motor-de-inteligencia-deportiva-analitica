@@ -32,12 +32,14 @@ public class MiEspacioController {
 
     // ── PADRE ────────────────────────────────────────────────────────────────
 
+    /** GET /mi-familia → los hijos del padre/tutor. */
     @GetMapping("/mi-familia")
     public String miFamilia(Principal principal, Model model) {
         model.addAttribute("hijos", miEspacioService.hijosDe(principal.getName()));
         return "mi/familia";
     }
 
+    /** GET /mi-familia/atleta/{id} → ficha de un hijo (verifica pertenencia). */
     @GetMapping("/mi-familia/atleta/{id}")
     public String hijo(@PathVariable Long id, Principal principal, Model model) {
         model.addAttribute("atleta", miEspacioService.hijoDe(principal.getName(), id));
@@ -48,6 +50,7 @@ public class MiEspacioController {
     // ── DEPORTISTA ───────────────────────────────────────────────────────────
 
     /** Si todavia no completo su perfil (primer ingreso), va directo al formulario. */
+    /** GET /mi-perfil → ficha del propio deportista. */
     @GetMapping("/mi-perfil")
     public String miPerfil(Principal principal, Model model) {
         Long atletaId = miEspacioService.atletaIdDe(principal.getName());
@@ -68,6 +71,7 @@ public class MiEspacioController {
                 .anyMatch(s -> s.fechaInicio() != null && s.fechaInicio().toLocalDate().equals(hoy));
     }
 
+    /** GET /mi-perfil/editar → formulario del propio perfil. */
     @GetMapping("/mi-perfil/editar")
     public String editar(Principal principal, Model model) {
         Long atletaId = miEspacioService.atletaIdDe(principal.getName());
@@ -75,6 +79,7 @@ public class MiEspacioController {
                 !perfilAtletaService.perfilCompleto(atletaId));
     }
 
+    /** POST /mi-perfil → guarda el autoreporte del deportista. */
     @PostMapping("/mi-perfil")
     public String guardar(@Valid @ModelAttribute("form") AutorreporteForm form, BindingResult br,
                           Principal principal, Model model, RedirectAttributes ra) {

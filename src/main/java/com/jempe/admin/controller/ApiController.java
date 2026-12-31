@@ -29,6 +29,7 @@ public class ApiController {
     private final PadreTutorRepository padreRepo;
     private final CedulaValidator cedulaValidator;
 
+    /** GET /api/sesiones-por-entrenador → sesiones de un entrenador (JSON). */
     @GetMapping("/sesiones-por-entrenador")
     public List<Map<String, Object>> sesionesPorEntrenador(@RequestParam Long entrenadorId) {
         return sesionRepo.findByEntrenadorId(entrenadorId).stream()
@@ -36,6 +37,7 @@ public class ApiController {
                 .toList();
     }
 
+    /** GET /api/atletas-por-sesion → atletas de una sesión (JSON). */
     @GetMapping("/atletas-por-sesion")
     public List<Map<String, Object>> atletasPorSesion(@RequestParam Long sesionId) {
         return sesionRepo.findById(sesionId)
@@ -48,6 +50,7 @@ public class ApiController {
                 .toList();
     }
 
+    /** GET /api/padres → lista de padres (JSON para formularios). */
     @GetMapping("/padres")
     public List<Map<String, Object>> padres() {
         return padreRepo.findAll().stream()
@@ -57,11 +60,13 @@ public class ApiController {
                 .toList();
     }
 
+    /** GET /api/validar-cedula → valida una cédula en vivo (JSON). */
     @GetMapping("/validar-cedula")
     public Map<String, Object> validarCedula(@RequestParam String cedula) {
         return Map.of("valida", cedulaValidator.validar(cedula));
     }
 
+    /** GET /api/atletas-activos → atletas activos (JSON). */
     @GetMapping("/atletas-activos")
     public List<Map<String, Object>> atletasActivos() {
         return atletaService.findAllActivos().stream()

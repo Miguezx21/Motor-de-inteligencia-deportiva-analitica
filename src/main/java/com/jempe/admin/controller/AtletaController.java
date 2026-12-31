@@ -12,6 +12,10 @@ import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+/**
+ * Rutas /atletas: alta, edición, listado y borrado de atletas. Solo ADMIN.
+ * No contiene lógica de negocio; delega en AtletaService.
+ */
 @Controller @RequiredArgsConstructor
 @RequestMapping("/atletas")
 public class AtletaController {
@@ -24,12 +28,14 @@ public class AtletaController {
         model.addAttribute("padres", padreTutorService.findAll());
     }
 
+    /** GET /atletas → listado de atletas. */
     @GetMapping
     public String list(Model model) {
         model.addAttribute("atletas", service.findAllConRelaciones());
         return "atleta/list";
     }
 
+    /** GET /atletas/nuevo → formulario vacío. */
     @GetMapping("/nuevo")
     public String form(Model model) {
         model.addAttribute("atleta", new Atleta());
@@ -37,6 +43,7 @@ public class AtletaController {
         return "atleta/form";
     }
 
+    /** GET /atletas/editar/{id} → formulario con los datos del atleta. */
     @GetMapping("/editar/{id}")
     public String edit(@PathVariable Long id, Model model, RedirectAttributes ra) {
         return service.findById(id).map(a -> {
@@ -46,6 +53,7 @@ public class AtletaController {
         }).orElseGet(() -> { ra.addFlashAttribute("error","Atleta no encontrado"); return "redirect:/atletas"; });
     }
 
+    /** POST /atletas/guardar → valida y crea/actualiza; muestra errores de negocio. Patrón POST-Redirect-GET. */
     @PostMapping("/guardar")
     public String save(@Valid @ModelAttribute("atleta") Atleta atleta, BindingResult br,
                        Model model, RedirectAttributes ra) {
@@ -64,10 +72,15 @@ public class AtletaController {
         return "redirect:/atletas";
     }
 
+    /** POST /atletas/eliminar/{id} → elimina; si tiene datos asociados muestra un mensaje en vez de un 500. */
     @PostMapping("/eliminar/{id}")
     public String delete(@PathVariable Long id, RedirectAttributes ra) {
-        service.deleteById(id);
-        ra.addFlashAttribute("exito", "Atleta eliminado.");
+        try {
+            service.deleteById(id);
+            ra.addFlashAttribute("exito", "Atleta eliminado.");
+        } catch (IllegalArgumentException ex) {
+            ra.addFlashAttribute("error", ex.getMessage());
+        }
         return "redirect:/atletas";
     }
 }

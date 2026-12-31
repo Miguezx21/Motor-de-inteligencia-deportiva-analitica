@@ -7,6 +7,9 @@ import org.springframework.stereotype.Service;
 import java.util.List;
 import java.util.Optional;
 
+/**
+ * Lógica de negocio de los entrenadores (incluye la validación de cédula).
+ */
 @Service @RequiredArgsConstructor
 public class EntrenadorService {
     private final EntrenadorRepository repo;

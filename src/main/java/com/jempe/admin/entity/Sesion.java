@@ -10,6 +10,11 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Sesión de entrenamiento planificada por un entrenador. Agrupa a varios atletas
+ * (relación muchos-a-muchos) y se compone de bloques ordenados: calentamiento,
+ * parte principal y vuelta a la calma.
+ */
 @Entity @Data
 @Table(name = "sesion")
 public class Sesion {

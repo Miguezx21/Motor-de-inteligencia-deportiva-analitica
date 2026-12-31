@@ -22,12 +22,14 @@ public class PlantillaController {
 
     private final PlantillaService service;
 
+    /** GET /plantillas → plantillas del entrenador. */
     @GetMapping
     public String lista(Principal principal, Model model) {
         model.addAttribute("plantillas", service.misPlantillas(principal.getName()));
         return "plantilla/list";
     }
 
+    /** POST /plantillas → crea una plantilla. */
     @PostMapping
     public String crear(@RequestParam String nombre, @RequestParam(required = false) String descripcion,
                         Principal principal, RedirectAttributes ra) {
@@ -40,6 +42,7 @@ public class PlantillaController {
         return "redirect:/plantillas/" + id;
     }
 
+    /** GET /plantillas/{id} → detalle con sus bloques. */
     @GetMapping("/{id}")
     public String detalle(@PathVariable Long id, Principal principal, Model model) {
         model.addAttribute("plantilla", service.mia(principal.getName(), id));
@@ -48,6 +51,7 @@ public class PlantillaController {
         return "plantilla/detalle";
     }
 
+    /** POST /plantillas/{id}/bloques → añade un bloque. */
     @PostMapping("/{id}/bloques")
     public String agregar(@PathVariable Long id, @Valid @ModelAttribute BloqueForm form, BindingResult br,
                           Principal principal, RedirectAttributes ra) {
@@ -60,6 +64,7 @@ public class PlantillaController {
         return "redirect:/plantillas/" + id;
     }
 
+    /** POST .../bloques/{bid}/eliminar → elimina un bloque. */
     @PostMapping("/{id}/bloques/{bid}/eliminar")
     public String eliminarBloque(@PathVariable Long id, @PathVariable Long bid, Principal principal, RedirectAttributes ra) {
         service.eliminarBloque(principal.getName(), id, bid);
@@ -67,12 +72,14 @@ public class PlantillaController {
         return "redirect:/plantillas/" + id;
     }
 
+    /** POST .../bloques/{bid}/mover → reordena un bloque. */
     @PostMapping("/{id}/bloques/{bid}/mover")
     public String moverBloque(@PathVariable Long id, @PathVariable Long bid, @RequestParam int dir, Principal principal) {
         service.moverBloque(principal.getName(), id, bid, dir);
         return "redirect:/plantillas/" + id;
     }
 
+    /** POST /plantillas/{id}/eliminar → elimina la plantilla. */
     @PostMapping("/{id}/eliminar")
     public String eliminar(@PathVariable Long id, Principal principal, RedirectAttributes ra) {
         service.eliminar(principal.getName(), id);

@@ -8,6 +8,10 @@ import lombok.ToString;
 import java.time.LocalDateTime;
 import java.util.List;
 
+/**
+ * Padre o tutor de uno o varios atletas. Da el consentimiento de tratamiento de
+ * datos de sus hijos menores (LOPDP) y es el contacto al que llegan las invitaciones.
+ */
 @Entity @Data
 @Table(name = "padre_tutor")
 public class PadreTutor {

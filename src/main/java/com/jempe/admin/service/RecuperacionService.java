@@ -37,6 +37,7 @@ public class RecuperacionService {
     @Value("${app.base-url}")
     private String baseUrl;
 
+    /** El usuario pide un enlace de recuperación por correo (vence en 30 min). */
     @Transactional
     public void solicitar(String correo) {
         if (correo == null || correo.isBlank()) {
@@ -49,6 +50,7 @@ public class RecuperacionService {
     }
 
     /** El ADMIN genera un enlace para una cuenta (respaldo si la persona no recibe el correo). */
+    /** El admin genera un enlace de recuperación para una cuenta. */
     @Transactional
     public EnlaceGenerado generarPorAdmin(Long usuarioId, String admin) {
         Usuario u = usuarioRepo.findById(usuarioId)
@@ -60,11 +62,13 @@ public class RecuperacionService {
         return new EnlaceGenerado(enlace, u.getCorreo());
     }
 
+    /** Comprueba si el token de recuperación sigue siendo válido. */
     @Transactional(readOnly = true)
     public boolean enlaceValido(String token) {
         return buscarValido(token).isPresent();
     }
 
+    /** Fija la nueva contraseña usando un token válido. */
     @Transactional
     public void restablecer(String token, String password, String confirmacion) {
         TokenAcceso t = buscarValido(token).orElseThrow(() -> new IllegalArgumentException(

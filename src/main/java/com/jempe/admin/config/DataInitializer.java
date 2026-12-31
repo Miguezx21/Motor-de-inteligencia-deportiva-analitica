@@ -12,6 +12,11 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 
+/**
+ * Carga datos de DEMOSTRACIÓN ficticios (atletas, entrenador y una sesión de
+ * ejemplo). Solo se activa con el perfil 'demo'; nunca en producción ni en local.
+ * Comprueba que la base esté vacía antes de sembrar.
+ */
 @Component @Slf4j @RequiredArgsConstructor
 // Datos de DEMOSTRACION (Carlos Torres, Sofia Mendoza...). Solo con el perfil "demo":
 // nunca en produccion ni en el perfil local. Activar: -Dspring-boot.run.profiles=local,demo
@@ -24,6 +29,7 @@ public class DataInitializer implements CommandLineRunner {
     private final AtletaRepository atletaRepository;
     private final SesionRepository sesionRepository;
 
+    /** Siembra los datos de ejemplo una sola vez, solo si la base está vacía. */
     @Override
     public void run(String... args) {
         if (atletaRepository.count() > 0) {

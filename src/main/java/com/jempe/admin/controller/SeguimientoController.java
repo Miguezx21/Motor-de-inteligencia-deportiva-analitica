@@ -24,17 +24,20 @@ public class SeguimientoController {
     private final PerfilAtletaService perfilAtletaService;
     private final PruebaService pruebaService;
 
+    /** GET /seguimiento → atletas con su semáforo de bienestar. */
     @GetMapping
     public String lista(Model model) {
         model.addAttribute("filas", perfilAtletaService.listaSeguimiento());
         return "seguimiento/list";
     }
 
+    /** GET /seguimiento/atleta/{id} → ficha completa del atleta para el entrenador. */
     @GetMapping("/atleta/{id}")
     public String atleta(@PathVariable Long id, Model model) {
         return vista(id, new MedicionForm(), new ResultadoForm(), model);
     }
 
+    /** POST .../medicion → registra una medición biométrica. */
     @PostMapping("/atleta/{id}/medicion")
     public String registrarMedicion(@PathVariable Long id,
                                     @Valid @ModelAttribute("medicion") MedicionForm form, BindingResult br,
@@ -47,6 +50,7 @@ public class SeguimientoController {
         return "redirect:/seguimiento/atleta/" + id;
     }
 
+    /** POST .../resultado → registra el resultado de una prueba. */
     @PostMapping("/atleta/{id}/resultado")
     public String registrarResultado(@PathVariable Long id,
                                      @Valid @ModelAttribute("resultado") ResultadoForm form, BindingResult br,
@@ -59,6 +63,7 @@ public class SeguimientoController {
         return "redirect:/seguimiento/atleta/" + id;
     }
 
+    /** POST .../repetir → marca una prueba para repetir. */
     @PostMapping("/atleta/{id}/repetir")
     public String pedirRepetir(@PathVariable Long id, @RequestParam Long pruebaId,
                                Principal principal, RedirectAttributes ra) {
@@ -67,6 +72,7 @@ public class SeguimientoController {
         return "redirect:/seguimiento/atleta/" + id;
     }
 
+    /** POST .../mejor-vuelta → guarda el mejor tiempo de vuelta. */
     @PostMapping("/atleta/{id}/mejor-vuelta")
     public String mejorVuelta(@PathVariable Long id, @RequestParam(required = false) Double mejorVueltaSeg,
                               RedirectAttributes ra) {
@@ -75,6 +81,7 @@ public class SeguimientoController {
         return "redirect:/seguimiento/atleta/" + id;
     }
 
+    /** POST .../arquetipo-visible → habilita que el atleta vea su arquetipo. */
     @PostMapping("/atleta/{id}/arquetipo-visible")
     public String visibilidadArquetipo(@PathVariable Long id, @RequestParam boolean visible, RedirectAttributes ra) {
         perfilAtletaService.cambiarVisibilidadArquetipo(id, visible);
@@ -84,6 +91,7 @@ public class SeguimientoController {
         return "redirect:/seguimiento/atleta/" + id;
     }
 
+    /** POST .../visibilidad → habilita que el atleta vea sus datos sensibles. */
     @PostMapping("/atleta/{id}/visibilidad")
     public String visibilidad(@PathVariable Long id, @RequestParam boolean visible, RedirectAttributes ra) {
         perfilAtletaService.cambiarVisibilidadSensibles(id, visible);

@@ -46,6 +46,7 @@ public class PerfilAtletaService {
      *              entrenador lo habilite; DEPORTISTA y PADRE no ven el arquetipo
      *              hasta que el entrenador lo apruebe.
      */
+    /** Arma la ficha completa del atleta ajustada a quién la mira (oculta datos sensibles y arquetipo según el permiso). */
     @Transactional(readOnly = true)
     public FichaAtleta ficha(Atleta a, FichaAtleta.Vista vista) {
         boolean visibles = vista != FichaAtleta.Vista.DEPORTISTA || Boolean.TRUE.equals(a.getMostrarDatosSensibles());
@@ -87,11 +88,13 @@ public class PerfilAtletaService {
                 a.getMejorVueltaSeg());
     }
 
+    /** Ficha de un atleta para la vista del entrenador (ve todo). */
     @Transactional(readOnly = true)
     public FichaAtleta fichaParaEntrenador(Long atletaId) {
         return ficha(atleta(atletaId), FichaAtleta.Vista.ENTRENADOR);
     }
 
+    /** Indica si el deportista ya completó su perfil (rama y modalidad). */
     @Transactional(readOnly = true)
     public boolean perfilCompleto(Long atletaId) {
         return perfilRepo.findByAtletaId(atletaId).isPresent();
@@ -100,6 +103,7 @@ public class PerfilAtletaService {
     // ── Autorreporte (DEPORTISTA) ────────────────────────────────────────────
 
     /** Formulario precargado con lo ultimo que reporto el atleta. */
+    /** Prepara el formulario 'Mi perfil' con los datos actuales del deportista. */
     @Transactional(readOnly = true)
     public AutorreporteForm formulario(Long atletaId) {
         AutorreporteForm f = new AutorreporteForm();
@@ -115,6 +119,7 @@ public class PerfilAtletaService {
         return f;
     }
 
+    /** Guarda lo que el deportista reporta de su perfil y una medición de autoreporte. */
     @Transactional
     public void guardarAutorreporte(Long atletaId, AutorreporteForm f, String username) {
         Atleta a = atleta(atletaId);
@@ -137,6 +142,7 @@ public class PerfilAtletaService {
 
     // ── Seguimiento (ENTRENADOR) ─────────────────────────────────────────────
 
+    /** Lista de Seguimiento del entrenador: cada atleta con su semáforo de bienestar. */
     @Transactional(readOnly = true)
     public List<FilaSeguimiento> listaSeguimiento() {
         return atletaRepo.findAll().stream()
@@ -154,6 +160,7 @@ public class PerfilAtletaService {
                 .toList();
     }
 
+    /** Registra una medición biométrica hecha por el entrenador (incluye datos sensibles). */
     @Transactional
     public void registrarMedicion(Long atletaId, MedicionForm f, String entrenador) {
         MedicionBiometrica m = new MedicionBiometrica();
@@ -170,11 +177,13 @@ public class PerfilAtletaService {
         medicionRepo.save(m);
     }
 
+    /** El entrenador habilita o no que el atleta vea su arquetipo. */
     @Transactional
     public void cambiarVisibilidadArquetipo(Long atletaId, boolean visible) {
         atleta(atletaId).setMostrarArquetipo(visible);
     }
 
+    /** El entrenador habilita o no que el atleta vea sus datos sensibles. */
     @Transactional
     public void cambiarVisibilidadSensibles(Long atletaId, boolean visible) {
         atleta(atletaId).setMostrarDatosSensibles(visible);
@@ -182,6 +191,7 @@ public class PerfilAtletaService {
 
     // ── Auxiliares ───────────────────────────────────────────────────────────
 
+    /** Registra el mejor tiempo de vuelta del atleta (base del ritmo objetivo). */
     @Transactional
     public void guardarMejorVuelta(Long atletaId, Double seg) {
         Atleta a = atleta(atletaId);

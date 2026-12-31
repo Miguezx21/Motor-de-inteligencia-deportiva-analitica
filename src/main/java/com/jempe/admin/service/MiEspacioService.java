@@ -34,6 +34,7 @@ public class MiEspacioService {
         public NoEsTuyo() { super("Recurso no encontrado"); }
     }
 
+    /** Fichas de los hijos del padre/tutor con sesión iniciada. */
     @Transactional(readOnly = true)
     public List<FichaAtleta> hijosDe(String username) {
         Usuario u = usuario(username);
@@ -46,6 +47,7 @@ public class MiEspacioService {
                 .toList();
     }
 
+    /** Ficha de un hijo concreto; verifica que pertenezca a ese padre. */
     @Transactional(readOnly = true)
     public FichaAtleta hijoDe(String username, Long atletaId) {
         Usuario u = usuario(username);
@@ -59,12 +61,14 @@ public class MiEspacioService {
         return perfilAtletaService.ficha(a, FichaAtleta.Vista.PADRE);
     }
 
+    /** Ficha del propio deportista con sesión iniciada. */
     @Transactional(readOnly = true)
     public FichaAtleta perfilDe(String username) {
         return perfilAtletaService.ficha(atletaDe(username), FichaAtleta.Vista.DEPORTISTA);
     }
 
     /** El atleta vinculado a una cuenta DEPORTISTA. */
+    /** Id del atleta asociado a la cuenta del deportista. */
     @Transactional(readOnly = true)
     public Long atletaIdDe(String username) {
         return atletaDe(username).getId();

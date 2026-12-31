@@ -7,6 +7,9 @@ import org.springframework.stereotype.Service;
 import java.util.List;
 import java.util.Optional;
 
+/**
+ * Lógica de negocio de los padres/tutores (incluye la validación de cédula).
+ */
 @Service @RequiredArgsConstructor
 public class PadreTutorService {
     private final PadreTutorRepository repo;

@@ -10,23 +10,29 @@ import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+/**
+ * Rutas /entrenadores: CRUD de entrenadores. Solo ADMIN.
+ */
 @Controller @RequiredArgsConstructor
 @RequestMapping("/entrenadores")
 public class EntrenadorController {
     private final EntrenadorService service;
 
+    /** GET /entrenadores → listado. */
     @GetMapping
     public String list(Model model) {
         model.addAttribute("entrenadores", service.findAll());
         return "entrenador/list";
     }
 
+    /** GET /entrenadores/nuevo → formulario vacío. */
     @GetMapping("/nuevo")
     public String form(Model model) {
         model.addAttribute("entrenador", new Entrenador());
         return "entrenador/form";
     }
 
+    /** GET /entrenadores/editar/{id} → formulario con los datos. */
     @GetMapping("/editar/{id}")
     public String edit(@PathVariable Long id, Model model, RedirectAttributes ra) {
         return service.findById(id).map(e -> {
@@ -35,6 +41,7 @@ public class EntrenadorController {
         }).orElseGet(() -> { ra.addFlashAttribute("error","Entrenador no encontrado"); return "redirect:/entrenadores"; });
     }
 
+    /** POST /entrenadores/guardar → valida y crea/actualiza. */
     @PostMapping("/guardar")
     public String save(@Valid @ModelAttribute("entrenador") Entrenador e, BindingResult br,
                        Model model, RedirectAttributes ra) {
@@ -49,6 +56,7 @@ public class EntrenadorController {
         return "redirect:/entrenadores";
     }
 
+    /** POST /entrenadores/eliminar/{id} → elimina. */
     @PostMapping("/eliminar/{id}")
     public String delete(@PathVariable Long id, RedirectAttributes ra) {
         service.deleteById(id);
