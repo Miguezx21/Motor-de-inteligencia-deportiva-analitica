@@ -11,6 +11,7 @@ import java.util.*;
  * Responsabilidad unica (S de SOLID): la matematica de la afinidad.
  * No consulta la base de datos ni arma pantallas, asi se puede probar sola.
  */
+// >>> MEJORA [SOLID - S, responsabilidad unica]: esta clase solo hace la matematica.
 @Component
 public class CalculadoraAfinidad {
 

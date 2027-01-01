@@ -15,6 +15,7 @@ import java.util.*;
  * Responsabilidad unica (S de SOLID): reunir los datos de un atleta y decir
  * cuales eran sus valores a una fecha. No compara ni calcula afinidades.
  */
+// >>> MEJORA [SOLID - S, responsabilidad unica]: esta clase solo reune los datos del atleta.
 @Component
 @RequiredArgsConstructor
 public class ValoresAtleta {
@@ -62,6 +63,8 @@ public class ValoresAtleta {
                 v.put(ArquetipoService.PRUEBA + codigo, r.getValor());
             }
         }
+        // >>> MEJORA [PATRON Strategy]: se usan todas igual, sin saber cual es cual.
+        // >>> MEJORA [SOLID - O, abierto/cerrado]: este bucle no cambia al agregar una variable.
         for (VariableDerivada d : derivadas) {
             d.calcular(mediciones, v).ifPresent(x -> v.put(d.variable().clave(), x));
         }

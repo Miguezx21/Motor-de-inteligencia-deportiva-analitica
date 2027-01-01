@@ -11,6 +11,7 @@ import java.util.Map;
 import java.util.OptionalDouble;
 
 /** % de masa muscular = masa muscular (kg) / ultimo peso conocido (kg) x 100. */
+// >>> MEJORA [PATRON Strategy]: estrategia 1 (% de masa muscular).
 @Component
 @Order(1)
 public class PorcentajeMasaMuscular implements VariableDerivada {

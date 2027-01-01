@@ -11,6 +11,7 @@ import java.util.Map;
 import java.util.OptionalDouble;
 
 /** Indice elastico = salto con contramovimiento (CMJ) / salto sin el (SJ). */
+// >>> MEJORA [PATRON Strategy]: estrategia 2 (indice elastico).
 @Component
 @Order(2)
 public class IndiceElastico implements VariableDerivada {

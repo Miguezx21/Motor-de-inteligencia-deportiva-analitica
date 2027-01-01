@@ -14,6 +14,8 @@ import java.util.OptionalDouble;
  * Principio abierto/cerrado (O de SOLID): para agregar una variable derivada se
  * crea una clase nueva con @Component; no se modifica el codigo existente.
  */
+// >>> MEJORA [PATRON Strategy]: contrato comun de las formulas.
+// >>> MEJORA [SOLID - O, abierto/cerrado]: una variable nueva = una clase nueva que implementa esto.
 public interface VariableDerivada {
 
     /** Como se llama la variable, en que unidad va y si es un dato sensible. */

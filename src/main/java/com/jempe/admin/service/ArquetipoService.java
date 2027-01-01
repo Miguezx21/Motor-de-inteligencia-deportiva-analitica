@@ -37,6 +37,7 @@ import java.util.stream.Collectors;
  * Patron Facade: el resto de la aplicacion solo conoce esta clase. Aqui se
  * coordina el trabajo, que hacen las clases del paquete service.arquetipo.
  */
+// >>> MEJORA [PATRON Facade]: unica puerta de entrada al motor de perfiles.
 @Service
 @RequiredArgsConstructor
 public class ArquetipoService {
@@ -67,6 +68,7 @@ public class ArquetipoService {
     private final PerfilReferenciaRepository referenciaRepo;
     private final PerfilDeportistaRepository perfilRepo;
     private final PruebaFisicaRepository pruebaRepo;
+    // >>> MEJORA [PATRON Facade]: clases que la fachada coordina.
     private final ValoresAtleta valoresAtleta;
     private final CalculadoraAfinidad calculadora;
     private final ComparadorCohorte comparador;

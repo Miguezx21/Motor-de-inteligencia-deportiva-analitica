@@ -16,6 +16,7 @@ import java.util.*;
  * Responsabilidad unica (S de SOLID): comparar a un atleta con su grupo anonimo
  * (misma categoria y rama, sin incluirse).
  */
+// >>> MEJORA [SOLID - S, responsabilidad unica]: esta clase solo compara con el grupo anonimo.
 @Component
 @RequiredArgsConstructor
 public class ComparadorCohorte {
