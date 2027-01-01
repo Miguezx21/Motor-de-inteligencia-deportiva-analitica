@@ -2,6 +2,11 @@ package com.jempe.admin.service;
 
 import com.jempe.admin.entity.*;
 import com.jempe.admin.repository.*;
+import com.jempe.admin.service.arquetipo.CalculadoraAfinidad;
+import com.jempe.admin.service.arquetipo.CalculadoraAfinidad.Calculo;
+import com.jempe.admin.service.arquetipo.ComparadorCohorte;
+import com.jempe.admin.service.arquetipo.ValoresAtleta;
+import com.jempe.admin.service.arquetipo.VariableDerivada;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -25,10 +30,12 @@ import java.util.stream.Collectors;
  *  2. Se compara contra los perfiles de SU rama y SU categoria de edad: cuantas
  *     "tolerancias" se aleja de cada valor tipico:  z = (valor - tipico) / tolerancia.
  *  3. Parecido = exp(-promedio(z^2) / 2): 1 si coincide, tiende a 0 si se aleja.
- *  4. Afinidad % INVERTIDA: lejania = 1 - parecido; % = lejania de ese perfil /
- *     suma de lejanias (suman 100). Cuanto menos se parece, mas porcentaje.
- *  5. Definicion = parecido del perfil mas cercano (0-100), sin invertir.
+ *  4. Afinidad % = parecido de ese perfil / suma de parecidos (suman 100).
+ *  5. Definicion = parecido del perfil mas cercano (0-100).
  *  6. Cambio = afinidad de hoy - afinidad del calculo anterior (acercarse / alejarse).
+ *
+ * Patron Facade: el resto de la aplicacion solo conoce esta clase. Aqui se
+ * coordina el trabajo, que hacen las clases del paquete service.arquetipo.
  */
 @Service
 @RequiredArgsConstructor
@@ -59,10 +66,11 @@ public class ArquetipoService {
     private final ArquetipoReferenteRepository referenteRepo;
     private final PerfilReferenciaRepository referenciaRepo;
     private final PerfilDeportistaRepository perfilRepo;
-    private final MedicionBiometricaRepository medicionRepo;
-    private final ResultadoPruebaRepository resultadoRepo;
     private final PruebaFisicaRepository pruebaRepo;
-    private final AtletaRepository atletaRepo;
+    private final ValoresAtleta valoresAtleta;
+    private final CalculadoraAfinidad calculadora;
+    private final ComparadorCohorte comparador;
+    private final List<VariableDerivada> derivadas;
 
     /**
      * Variable que entra en la comparacion.
@@ -74,15 +82,15 @@ public class ArquetipoService {
 
     @Transactional(readOnly = true)
     public List<Variable> variables() {
-        List<Variable> vs = new ArrayList<>(List.of(
-                new Variable(GRASA, "% grasa", "%", true, false),
-                new Variable(MASA, "% masa muscular", "% del peso", true, true),
-                new Variable(TALLA, "Talla", "cm", false, true)));
+        List<Variable> vs = new ArrayList<>();
+        vs.add(new Variable(GRASA, "% grasa", "%", true, false));
+        derivadas.stream().filter(VariableDerivada::antesDeLasPruebas).forEach(d -> vs.add(d.variable()));
+        vs.add(new Variable(TALLA, "Talla", "cm", false, true));
         pruebaRepo.findByActivaTrueOrderByCapacidadAscNombreAsc().stream()
                 .filter(p -> p.getCodigo() != null)
                 .forEach(p -> vs.add(new Variable(PRUEBA + p.getCodigo(), p.getNombre(), p.getUnidad(), false,
                         Boolean.TRUE.equals(p.getMayorEsMejor()))));
-        vs.add(new Variable(INDICE_ELASTICO, "Índice elástico (CMJ ÷ SJ)", "razón", false, true));
+        derivadas.stream().filter(d -> !d.antesDeLasPruebas()).forEach(d -> vs.add(d.variable()));
         return vs;
     }
 
@@ -92,7 +100,7 @@ public class ArquetipoService {
 
     // ── Analisis de un atleta ────────────────────────────────────────────────
 
-    /**|
+    /**
      * @param incluirSensibles si false, los numeros sensibles (% grasa, masa muscular)
      *                         no se muestran; igual cuentan para la afinidad.
      */
@@ -115,26 +123,25 @@ public class ArquetipoService {
         Map<String, ArquetipoReferente> referentes = referenteRepo.findByRama(rama).stream()
                 .collect(Collectors.toMap(r -> r.getArquetipo().getCodigo(), r -> r, (a, b) -> a));
 
-        List<MedicionBiometrica> mediciones = medicionesAsc(atleta.getId());
-        List<ResultadoPrueba> resultados = resultadosAsc(atleta.getId());
-        Map<String, Double> actuales = valores(mediciones, resultados, LocalDate.MAX);
+        ValoresAtleta.Historial datos = valoresAtleta.historial(atleta.getId());
+        Map<String, Double> actuales = valoresAtleta.hasta(datos, LocalDate.MAX);
 
         // Un calculo por cada fecha con datos: sirve para el grafico y para el "cambio".
         TreeMap<LocalDate, Map<String, Double>> historial = new TreeMap<>();
-        for (LocalDate f : fechas(mediciones, resultados)) {
-            calcular(valores(mediciones, resultados, f), refs)
-                    .ifPresent(c -> historial.put(f, porCodigoRaw(c.lejanias())));
+        for (LocalDate f : datos.fechas()) {
+            calculadora.calcular(valoresAtleta.hasta(datos, f), refs)
+                    .ifPresent(c -> historial.put(f, c.porCodigo()));
         }
-        Optional<Calculo> hoy = calcular(actuales, refs);
+        Optional<Calculo> hoy = calculadora.calcular(actuales, refs);
         if (hoy.isEmpty()) {
             return sinDatos(AnalisisArquetipo.Estado.DATOS_INSUFICIENTES,
                     "Faltan datos: se necesitan al menos " + MIN_VARIABLES + " de estas mediciones o pruebas: "
                     + faltantes(actuales, refs) + ".");
         }
-        Map<String, Integer> pctHoy = porCodigo(hoy.get().lejanias());
+        Map<String, Integer> pctHoy = calculadora.porcentajes(hoy.get().porCodigo());
         Map.Entry<LocalDate, Map<String, Double>> anterior = historial.size() >= 2
                 ? historial.lowerEntry(historial.lastKey()) : null;
-        Map<String, Integer> pctAntes = anterior == null ? null : porcentajes(anterior.getValue());
+        Map<String, Integer> pctAntes = anterior == null ? null : calculadora.porcentajes(anterior.getValue());
 
         List<AnalisisArquetipo.Afinidad> afinidades = new ArrayList<>();
         for (Arquetipo a : refs.keySet()) {
@@ -150,14 +157,14 @@ public class ArquetipoService {
         int definicion = hoy.get().definicion();
         AnalisisArquetipo.Afinidad principal = afinidades.get(0);
         String mensaje = definicion >= DEFINICION_MINIMA
-                ? "Perfil más lejano: " + principal.nombre() + "."
+                ? "Perfil más cercano: " + principal.nombre() + "."
                 : "Perfil aún no definido: todavía no se parece claramente a ninguno.";
 
         Arquetipo arqPrincipal = refs.keySet().stream()
                 .filter(a -> a.getCodigo().equals(principal.codigo())).findFirst().orElseThrow();
         return new AnalisisArquetipo(AnalisisArquetipo.Estado.OK, mensaje, afinidades, definicion,
                 evolucion(historial, afinidades),
-                cohorte(atleta, rama, actuales, incluirSensibles),
+                comparador.comparar(atleta, rama, actuales, variables(), incluirSensibles),
                 numeros(actuales, refs.get(arqPrincipal), incluirSensibles),
                 anterior == null ? null : anterior.getKey().format(FECHA));
     }
@@ -165,100 +172,10 @@ public class ArquetipoService {
     /** Valores actuales del atleta que entran en la comparacion (clave de variable -> valor). */
     @Transactional(readOnly = true)
     public Map<String, Double> valoresActuales(Long atletaId) {
-        return valores(medicionesAsc(atletaId), resultadosAsc(atletaId), LocalDate.MAX);
+        return valoresAtleta.actuales(atletaId);
     }
 
-    // ── Calculo ──────────────────────────────────────────────────────────────
-
-   
-    private record Calculo(Map<Arquetipo, Double> lejanias, int definicion) { }
-
-    private Optional<Calculo> calcular(Map<String, Double> valores, Map<Arquetipo, List<PerfilReferencia>> refs) {
-        Map<Arquetipo, Double> lejania = new LinkedHashMap<>();
-        refs.forEach((arq, lista) -> {
-            double sumaZ2 = 0;
-            int n = 0;
-            for (PerfilReferencia r : lista) {
-                Double x = valores.get(r.getVariable());
-                if (x != null) {
-                    double tolerancia = r.getTolerancia();
-                    if (tolerancia <= 0) {
-                        continue;
-                    }
-                    double z = (x - r.getValorTipico()) / tolerancia;
-                    sumaZ2 += z * z;
-                    n++;
-                }
-            }
-            if (n >= MIN_VARIABLES) {
-                // Invertido
-                lejania.put(arq, 1 - Math.exp(-0.5 * sumaZ2 / n));
-            }
-        });
-        if (lejania.isEmpty()) {
-            return Optional.empty();
-        }
-        // 
-        double minimaLejania = lejania.values().stream().mapToDouble(Double::doubleValue).min().orElse(1);
-        return Optional.of(new Calculo(lejania, (int) Math.round((1 - minimaLejania) * 100)));
-    }
-
-    private static Map<String, Double> porCodigoRaw(Map<Arquetipo, Double> pesos) {
-        Map<String, Double> m = new LinkedHashMap<>();
-        pesos.forEach((a, v) -> m.put(a.getCodigo(), v));
-        return m;
-    }
-
-    private static Map<String, Integer> porCodigo(Map<Arquetipo, Double> pesos) {
-        return porcentajes(porCodigoRaw(pesos));
-    }
-
-    /** Convierte pesos (lejanias) en porcentajes enteros que suman exactamente 100. */
-    static Map<String, Integer> porcentajes(Map<String, Double> pesos) {
-        double total = pesos.values().stream().mapToDouble(Double::doubleValue).sum();
-        Map<String, Integer> pct = new LinkedHashMap<>();
-        if (total <= 0) {
-            pesos.keySet().forEach(k -> pct.put(k, 0));
-            return pct;
-        }
-        pesos.forEach((k, v) -> pct.put(k, (int) Math.round(v / total * 100)));
-        int suma = pct.values().stream().mapToInt(Integer::intValue).sum();
-        if (suma != 100) {
-            String mayor = Collections.max(pesos.entrySet(), Map.Entry.comparingByValue()).getKey();
-            pct.put(mayor, pct.get(mayor) + (100 - suma));
-        }
-        return pct;
-    }
-
-    /** Valores del atleta conocidos hasta una fecha (los mas recientes de cada variable). */
-    private Map<String, Double> valores(List<MedicionBiometrica> mediciones, List<ResultadoPrueba> resultados,
-                                        LocalDate hasta) {
-        Map<String, Double> v = new HashMap<>();
-        Double ultimoPeso = null;
-        for (MedicionBiometrica m : mediciones) {
-            if (m.getFecha().isAfter(hasta)) {
-                continue;
-            }
-            if (m.getPesoKg() != null) ultimoPeso = m.getPesoKg();
-            if (m.getTallaCm() != null) v.put(TALLA, m.getTallaCm());
-            if (m.getGrasaPct() != null) v.put(GRASA, m.getGrasaPct());
-            if (m.getMasaMuscularKg() != null && ultimoPeso != null && ultimoPeso > 0) {
-                v.put(MASA, redondear(m.getMasaMuscularKg() / ultimoPeso * 100, 1));
-            }
-        }
-        for (ResultadoPrueba r : resultados) {
-            String codigo = r.getPrueba().getCodigo();
-            if (codigo != null && !r.getFecha().isAfter(hasta)) {
-                v.put(PRUEBA + codigo, r.getValor());
-            }
-        }
-        Double sj = v.get(PRUEBA + SJ);
-        Double cmj = v.get(PRUEBA + CMJ);
-        if (sj != null && cmj != null && sj > 0) {
-            v.put(INDICE_ELASTICO, redondear(cmj / sj, 2));
-        }
-        return v;
-    }
+    // ── Armado del resultado ─────────────────────────────────────────────────
 
     private AnalisisArquetipo.Evolucion evolucion(TreeMap<LocalDate, Map<String, Double>> historial,
                                                   List<AnalisisArquetipo.Afinidad> afinidades) {
@@ -268,7 +185,7 @@ public class ArquetipoService {
         top.forEach(a -> series.put(a.codigo(), new ArrayList<>()));
         historial.forEach((fecha, parecidos) -> {
             etiquetas.add(fecha.format(FECHA));
-            Map<String, Integer> pct = porcentajes(parecidos);
+            Map<String, Integer> pct = calculadora.porcentajes(parecidos);
             series.forEach((codigo, lista) -> lista.add(pct.getOrDefault(codigo, 0)));
         });
         List<AnalisisArquetipo.Serie> lista = new ArrayList<>();
@@ -297,33 +214,6 @@ public class ArquetipoService {
         return out;
     }
 
-    /** Comparacion con el grupo anonimo: misma categoria y rama, sin el propio atleta. */
-    private List<AnalisisArquetipo.Comparacion> cohorte(Atleta atleta, PerfilDeportista.Rama rama,
-                                                        Map<String, Double> propios, boolean incluirSensibles) {
-        List<Map<String, Double>> grupo = atletaRepo
-                .findByCategoriaIdOrderByApellidoAscNombreAsc(atleta.getCategoria().getId()).stream()
-                .filter(o -> !o.getId().equals(atleta.getId()) && Boolean.TRUE.equals(o.getActivo()))
-                .filter(o -> perfilRepo.findByAtletaId(o.getId()).map(p -> p.getRama() == rama).orElse(false))
-                .map(o -> valores(medicionesAsc(o.getId()), resultadosAsc(o.getId()), LocalDate.MAX))
-                .toList();
-
-        List<AnalisisArquetipo.Comparacion> out = new ArrayList<>();
-        for (Variable var : variables()) {
-            if (var.sensible() && !incluirSensibles) {
-                continue;
-            }
-            DoubleSummaryStatistics st = grupo.stream()
-                    .map(v -> v.get(var.clave())).filter(Objects::nonNull)
-                    .mapToDouble(Double::doubleValue).summaryStatistics();
-            if (st.getCount() < GRUPO_MINIMO) {
-                continue;
-            }
-            out.add(new AnalisisArquetipo.Comparacion(var.etiqueta(), var.unidad(), propios.get(var.clave()),
-                    redondear(st.getAverage(), 2), st.getMin(), st.getMax(), (int) st.getCount()));
-        }
-        return out;
-    }
-
     // ── Auxiliares ───────────────────────────────────────────────────────────
 
     private Map<Arquetipo, List<PerfilReferencia>> referencias(PerfilDeportista.Rama rama, Long categoriaId) {
@@ -339,25 +229,6 @@ public class ArquetipoService {
         return refs;
     }
 
-    private static TreeSet<LocalDate> fechas(List<MedicionBiometrica> mediciones, List<ResultadoPrueba> resultados) {
-        TreeSet<LocalDate> fechas = new TreeSet<>();
-        mediciones.forEach(m -> fechas.add(m.getFecha()));
-        resultados.forEach(r -> fechas.add(r.getFecha()));
-        return fechas;
-    }
-
-    private List<MedicionBiometrica> medicionesAsc(Long atletaId) {
-        List<MedicionBiometrica> l = new ArrayList<>(medicionRepo.findByAtletaIdOrderByFechaDescCreadoEnDesc(atletaId));
-        Collections.reverse(l);
-        return l;
-    }
-
-    private List<ResultadoPrueba> resultadosAsc(Long atletaId) {
-        List<ResultadoPrueba> l = new ArrayList<>(resultadoRepo.findByAtletaIdOrderByFechaDescCreadoEnDesc(atletaId));
-        Collections.reverse(l);
-        return l;
-    }
-
     private String faltantes(Map<String, Double> valores, Map<Arquetipo, List<PerfilReferencia>> refs) {
         Set<String> usadas = refs.values().stream().flatMap(List::stream)
                 .map(PerfilReferencia::getVariable).collect(Collectors.toSet());
@@ -370,10 +241,5 @@ public class ArquetipoService {
     private static AnalisisArquetipo sinDatos(AnalisisArquetipo.Estado estado, String mensaje) {
         return new AnalisisArquetipo(estado, mensaje, List.of(), null,
                 new AnalisisArquetipo.Evolucion(List.of(), List.of()), List.of(), List.of(), null);
-    }
-
-    private static double redondear(double v, int decimales) {
-        double f = Math.pow(10, decimales);
-        return Math.round(v * f) / f;
     }
 }
