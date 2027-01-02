@@ -8,7 +8,7 @@
 
 **Video Defensa:** [Evidencia Proyecto – Examen Progreso 2](https://1drv.ms/v/c/1e4eccac1fc22b01/IQDlIE4fMz3qRpCp72xblOOyAdlnVEi5zxzQ--YLnup4Pd0?e=4pOC2Q)
 
-**Video mejoras del Core:** _pendiente de enlazar_
+**Video mejoras del Core: https://youtu.be/2CJbqvMBfrA
 
 ---
 
